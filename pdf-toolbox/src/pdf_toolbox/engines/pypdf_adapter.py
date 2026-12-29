@@ -37,6 +37,7 @@ OPERATIONS = frozenset(
         "split_fixed", "split_odd_even", "split_bookmarks", "split_size",
         "interleave", "set_metadata", "to_images", "from_images",
         "watermark", "add_page_numbers", "add_text", "add_image", "compress_lossy",
+        "booklet", "bates", "remove_blank_pages", "filter_pages", "scan_sensitive",
     }
 )
 
@@ -132,6 +133,32 @@ def _content_font(size_px: int, bold: bool = False):
     font.setPixelSize(int(size_px))
     font.setBold(bold)
     return font
+
+
+def _draw_margin_text(
+    painter, disp_w: float, disp_h: float, position: str, margin: float, label: str, font, color
+) -> None:
+    """Draw a single-line label at one of the six margin positions (display space)."""
+    from PySide6.QtCore import QRectF, Qt
+    from PySide6.QtGui import QFontMetricsF
+
+    painter.setFont(font)
+    painter.setPen(color)
+    metrics = QFontMetricsF(font)
+    line_h = metrics.height()
+    box_w = disp_w - 2 * margin
+    top = position.startswith("top")
+    y0 = -disp_h / 2.0 + margin if top else disp_h / 2.0 - margin - line_h
+    flags = Qt.AlignmentFlag.AlignVCenter
+    if position.endswith("left"):
+        flags |= Qt.AlignmentFlag.AlignLeft
+    elif position.endswith("right"):
+        flags |= Qt.AlignmentFlag.AlignRight
+    else:
+        flags |= Qt.AlignmentFlag.AlignHCenter
+    painter.drawText(QRectF(-disp_w / 2.0 + margin, y0, box_w, line_h), int(flags), label)
+
+
 PERMISSION_MAP = {
     "print": "PRINT",
     "modify": "MODIFY",
@@ -1388,6 +1415,288 @@ class PypdfAdapter:
                 "grayscale": grayscale,
                 "output_bytes": Path(staged["staged_path"]).stat().st_size,
                 "input_bytes": Path(source).stat().st_size,
+            }
+
+        if op == "booklet":
+            reader = self._open(args["source"]["path"])
+            writer = pypdf.PdfWriter()
+            self._copy_metadata(writer, reader)
+            total = int(args["padded_pages"])
+            sheets = int(args["sheets"])
+            page_count = int(args["page_count"])
+            sheet_w = float(args["sheet_width_pt"])
+            sheet_h = float(args["sheet_height_pt"])
+            margin = float(args["margin_pt"])
+            gap = float(args["gap_pt"])
+            cell_w = (sheet_w - 2 * margin - gap) / 2.0
+            cell_h = sheet_h - 2 * margin
+            sides = sheets * 2
+            done = 0
+            for s in range(sheets):
+                front = [total - 2 * s, 1 + 2 * s]
+                back = [2 + 2 * s, total - 1 - 2 * s]
+                for side in (front, back):
+                    if context.is_cancelled():
+                        raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                    sheet = writer.add_blank_page(width=sheet_w, height=sheet_h)
+                    for col, page_no in enumerate(side):
+                        if page_no < 1 or page_no > page_count:
+                            continue
+                        x = margin + col * (cell_w + gap)
+                        src = reader.pages[page_no - 1]
+                        sheet.merge_transformed_page(
+                            src, _fit_transform(src, cell_w, cell_h, "contain", x, margin), over=True
+                        )
+                    done += 1
+                    context.report_progress("booklet", done, sides)
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {
+                "staged_outputs": [staged],
+                "sheets": sheets,
+                "output_pages": sides,
+                "padded_pages": total,
+            }
+
+        if op == "bates":
+            from PySide6.QtGui import QColor, QPainter
+
+            _ensure_qt_app()
+            reader = self._open(args["source"]["path"])
+            writer = pypdf.PdfWriter()
+            self._add_pages(writer, reader, list(range(1, len(reader.pages) + 1)))
+            self._copy_metadata(writer, reader)
+            selected = list(args["pages"])
+            color = QColor(args["color"])
+            if not color.isValid():
+                raise ToolError(ErrorCode.INVALID_PARAMS, f"invalid bates color: {args['color']}")
+            margin = mm_to_pt(args["margin_mm"])
+            prefix, suffix = args["prefix"], args["suffix"]
+            start, digits = int(args["start"]), int(args["digits"])
+            position = args["position"]
+            numbered: list[int] = []
+            for order, page_no in enumerate(selected):
+                if context.is_cancelled():
+                    raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                label = f"{prefix}{start + order:0{digits}d}{suffix}"
+                page = writer.pages[page_no - 1]
+                mb = page.mediabox
+                width_pt, height_pt = float(mb.width), float(mb.height)
+                rotation = int(page.get("/Rotate", 0)) % 360
+                disp_w, disp_h = (height_pt, width_pt) if rotation in (90, 270) else (width_pt, height_pt)
+
+                def draw(painter, width, height, disp_w=disp_w, disp_h=disp_h, rotation=rotation, label=label):
+                    painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
+                    painter.translate(width / 2.0, height / 2.0)
+                    if rotation:
+                        painter.rotate(-rotation)
+                    _draw_margin_text(
+                        painter,
+                        disp_w,
+                        disp_h,
+                        position,
+                        margin,
+                        label,
+                        _content_font(int(args["font_size"])),
+                        color,
+                    )
+
+                overlay_path = staging / f".overlay-bates-{page_no}.pdf"
+                _make_overlay(overlay_path, width_pt, height_pt, draw)
+                overlay_page = pypdf.PdfReader(str(overlay_path)).pages[0]
+                page.merge_page(overlay_page, over=True)
+                numbered.append(page_no)
+                context.report_progress("bates", len(numbered), len(selected))
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {
+                "staged_outputs": [staged],
+                "numbered_pages": numbered,
+                "start": start,
+                "digits": digits,
+            }
+
+        if op == "remove_blank_pages":
+            from PySide6.QtGui import QImage
+
+            _ensure_qt_app()
+            source = args["source"]["path"]
+            reader = self._open(source)
+            total = len(reader.pages)
+            dpi = int(args["dpi"])
+            threshold = float(args["threshold"])
+            scale = dpi / 72.0
+            doc = pdfium.PdfDocument(source)
+            blank: list[int] = []
+            try:
+                for index in range(total):
+                    if context.is_cancelled():
+                        raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                    page = doc[index]
+                    textpage = page.get_textpage()
+                    text = textpage.get_text_range()
+                    textpage.close()
+                    if text.strip():
+                        page.close()
+                        context.report_progress("remove_blank_pages", index + 1, total)
+                        continue
+                    bitmap = page.render(scale=scale)
+                    image = QImage(
+                        bytes(bitmap.buffer),
+                        bitmap.width,
+                        bitmap.height,
+                        bitmap.stride,
+                        QImage.Format.Format_BGR888,
+                    )
+                    width, height = image.width(), image.height()
+                    step = 2 if width * height > 400_000 else 1
+                    ink = 0
+                    sampled = 0
+                    for y in range(0, height, step):
+                        for x in range(0, width, step):
+                            color = image.pixelColor(x, y)
+                            sampled += 1
+                            if (color.red() + color.green() + color.blue()) / 3 < 245:
+                                ink += 1
+                    page.close()
+                    if sampled and ink / sampled <= threshold:
+                        blank.append(index + 1)
+                    context.report_progress("remove_blank_pages", index + 1, total)
+            finally:
+                doc.close()
+            writer = pypdf.PdfWriter()
+            if args["dry_run"]:
+                kept = list(range(1, total + 1))
+                self._add_pages(writer, reader, kept)
+            else:
+                blank_set = set(blank)
+                kept = [p for p in range(1, total + 1) if p not in blank_set]
+                if not kept:
+                    raise ToolError(ErrorCode.INVALID_PARAMS, "all pages are blank; nothing left to keep")
+                self._add_pages(writer, reader, kept)
+            self._copy_metadata(writer, reader)
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {
+                "staged_outputs": [staged],
+                "blank_pages": blank,
+                "kept_pages": kept,
+                "dry_run": bool(args["dry_run"]),
+            }
+
+        if op == "filter_pages":
+            import re
+
+            source = args["source"]["path"]
+            reader = self._open(source)
+            flags = 0 if args["case_sensitive"] else re.IGNORECASE
+            literal = args["keyword"] if args["regex"] else re.escape(args["keyword"])
+            pattern = re.compile(literal, flags)
+            candidates = list(args["pages"])
+            doc = pdfium.PdfDocument(source)
+            matched: list[int] = []
+            try:
+                for done, page_no in enumerate(candidates, start=1):
+                    if context.is_cancelled():
+                        raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                    page = doc[page_no - 1]
+                    textpage = page.get_textpage()
+                    text = textpage.get_text_range()
+                    textpage.close()
+                    page.close()
+                    if pattern.search(text):
+                        matched.append(page_no)
+                    context.report_progress("filter_pages", done, len(candidates))
+            finally:
+                doc.close()
+            matched_set = set(matched)
+            if args["mode"] == "keep":
+                kept = [p for p in candidates if p in matched_set]
+            else:
+                kept = [p for p in candidates if p not in matched_set]
+            if not kept:
+                raise ToolError(ErrorCode.INVALID_PARAMS, "no pages left after filtering")
+            writer = pypdf.PdfWriter()
+            self._add_pages(writer, reader, kept)
+            self._copy_metadata(writer, reader)
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {"staged_outputs": [staged], "matched_pages": matched, "kept_pages": kept}
+
+        if op == "scan_sensitive":
+            import json
+            import re
+
+            source = args["source"]["path"]
+            reader = self._open(source)
+            flags = 0 if args["case_sensitive"] else re.IGNORECASE
+            patterns: list[tuple[str, str, re.Pattern[str]]] = [
+                ("keyword", kw, re.compile(re.escape(kw), flags)) for kw in args["keywords"]
+            ]
+            if args.get("regex"):
+                patterns.append(("regex", args["regex"], re.compile(args["regex"], flags)))
+            context_chars = int(args["context_chars"])
+            total_pages = len(reader.pages)
+            doc = pdfium.PdfDocument(source)
+            matches: list[dict[str, Any]] = []
+            try:
+                for index in range(total_pages):
+                    if context.is_cancelled():
+                        raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                    page = doc[index]
+                    textpage = page.get_textpage()
+                    text = " ".join(textpage.get_text_range().split())
+                    textpage.close()
+                    page.close()
+                    for kind, pattern_text, compiled in patterns:
+                        for hit in compiled.finditer(text):
+                            start = max(0, hit.start() - context_chars)
+                            end = min(len(text), hit.end() + context_chars)
+                            matches.append(
+                                {
+                                    "page": index + 1,
+                                    "kind": kind,
+                                    "pattern": pattern_text,
+                                    "value": hit.group(0),
+                                    "context": text[start:end],
+                                }
+                            )
+                    context.report_progress("scan_sensitive", index + 1, total_pages)
+            finally:
+                doc.close()
+            if args["include_metadata"]:
+                for key, value in (reader.metadata or {}).items():
+                    if value is None:
+                        continue
+                    text = " ".join(str(value).split())
+                    for _kind, pattern_text, compiled in patterns:
+                        for hit in compiled.finditer(text):
+                            start = max(0, hit.start() - context_chars)
+                            end = min(len(text), hit.end() + context_chars)
+                            matches.append(
+                                {
+                                    "page": None,
+                                    "kind": "metadata",
+                                    "field": str(key),
+                                    "pattern": pattern_text,
+                                    "value": hit.group(0),
+                                    "context": text[start:end],
+                                }
+                            )
+            report = {
+                "source": Path(source).name,
+                "page_count": total_pages,
+                "keywords": list(args["keywords"]),
+                "regex": args.get("regex"),
+                "total_matches": len(matches),
+                "matched_pages": sorted({m["page"] for m in matches if m["page"] is not None}),
+                "matches": matches,
+            }
+            filename = args.get("filename") or f"{Path(source).stem}_sensitive_scan.json"
+            out_path = staging / filename
+            out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+            return {
+                "staged_outputs": [
+                    {"staged_path": str(out_path), "filename": filename, "expected_pages": None}
+                ],
+                "total_matches": len(matches),
+                "matched_pages": report["matched_pages"],
             }
 
         raise ToolError(ErrorCode.PDF_UNSUPPORTED_FEATURE, f"operation not supported: {op}")

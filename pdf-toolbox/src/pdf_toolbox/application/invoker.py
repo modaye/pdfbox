@@ -31,6 +31,7 @@ _MEDIA_TYPES = {
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
     ".webp": "image/webp",
+    ".json": "application/json",
 }
 
 
@@ -38,7 +39,7 @@ def _media_type(output_kind: str, filename: str) -> str:
     if output_kind == "pdf":
         return "application/pdf"
     if output_kind == "text":
-        return "text/plain"
+        return _MEDIA_TYPES.get(Path(filename).suffix.lower(), "text/plain")
     return _MEDIA_TYPES.get(Path(filename).suffix.lower(), "application/octet-stream")
 
 

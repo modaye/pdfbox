@@ -301,6 +301,33 @@ PROFILES: dict[str, InteractionProfile] = {
         document_view="single",
         preview_mode="document_summary",
     ),
+    "pdf.booklet": _p(
+        "page_selection",
+        document_view="page_grid",
+        preview_mode="document_summary",
+    ),
+    "pdf.bates": _p(
+        "simple_form",
+        document_view="single",
+        preview_mode="live",
+    ),
+    "pdf.remove_blank_pages": _p(
+        "simple_form",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.filter_pages": _p(
+        "page_selection",
+        document_view="page_grid",
+        preview_mode="document_summary",
+    ),
+    "pdf.scan_sensitive": _p(
+        "inspection",
+        document_view="single",
+        preview_mode="result",
+        output_mode="report",
+        result_presentation="report",
+    ),
 }
 
 
