@@ -51,8 +51,8 @@ P-29,/bookmark 与页面范围批量选择,P,P2,,page_selection,no
 P-30,页面尺寸/旋转一致性检查与规范化,P,P2,,inspection,no
 P-31,按文本/元数据条件筛选页面,P,P2,,page_selection,no
 P-32,页面操作历史快照与文件版本对比,P,P2,,task_center,no
-E-01,添加文字（文本框、字体/字号/颜色/对齐）,E,P0,,visual_editor,no
-E-02,添加图片（PNG/JPG，缩放/旋转/透明度）,E,P0,,visual_editor,no
+E-01,添加文字（文本框、字体/字号/颜色/对齐）,E,P0,pdf.add_text,visual_editor,yes
+E-02,添加图片（PNG/JPG，缩放/旋转/透明度）,E,P0,pdf.add_image,visual_editor,yes
 E-03,添加页码（归入 E/P 共用入口）,E,P0,pdf.add_page_numbers,simple_form,yes
 E-04,添加水印（文字/图片、透明度、旋转、平铺）,E,P0,pdf.watermark,visual_editor,yes
 E-05,绘制直线/箭头/矩形/椭圆,E,P1,,visual_editor,no
@@ -149,7 +149,7 @@ O-15,OCR 置信度统计与低置信标记,O,P2,,recognition,no
 O-16,OCR 模型本地管理与下载,O,P1,,recognition,no
 O-17,手写体识别（可选增强）,O,P2,,recognition,no
 O-18,扫描件批量 OCR 队列,O,P1,,recognition,no
-Z-01,有损压缩（图片降采样/重编码）,Z,P0,,simple_form,no
+Z-01,有损压缩（图片降采样/重编码）,Z,P0,pdf.compress_lossy,simple_form,yes
 Z-02,无损压缩（对象流/重复对象清理）,Z,P0,pdf.compress_lossless,simple_form,yes
 Z-03,图片压缩（JPEG / JPEG2000 / Flate）,Z,P1,,simple_form,no
 Z-04,字体子集化,Z,P1,,simple_form,no

@@ -36,7 +36,7 @@ OPERATIONS = frozenset(
         "reorder_pages", "crop_pages", "resize_pages", "nup",
         "split_fixed", "split_odd_even", "split_bookmarks", "split_size",
         "interleave", "set_metadata", "to_images", "from_images",
-        "watermark", "add_page_numbers",
+        "watermark", "add_page_numbers", "add_text", "add_image", "compress_lossy",
     }
 )
 
@@ -1132,6 +1132,263 @@ class PypdfAdapter:
                 context.report_progress("add_page_numbers", len(numbered), len(selected))
             staged = self._write_staged(writer, staging, args["filename"])
             return {"staged_outputs": [staged], "numbered_pages": numbered}
+
+        if op == "add_text":
+            from PySide6.QtCore import QRectF, Qt
+            from PySide6.QtGui import QColor, QPainter
+
+            _ensure_qt_app()
+            reader = self._open(args["source"]["path"])
+            writer = pypdf.PdfWriter()
+            self._add_pages(writer, reader, list(range(1, len(reader.pages) + 1)))
+            self._copy_metadata(writer, reader)
+            selected = list(args["pages"])
+            color = QColor(args["color"])
+            if not color.isValid():
+                raise ToolError(ErrorCode.INVALID_PARAMS, f"invalid text color: {args['color']}")
+            horizontal = {
+                "left": Qt.AlignmentFlag.AlignLeft,
+                "center": Qt.AlignmentFlag.AlignHCenter,
+                "right": Qt.AlignmentFlag.AlignRight,
+            }[args["align"]]
+            wrap = args.get("box_width_mm") is not None
+            flags = horizontal | Qt.AlignmentFlag.AlignTop
+            if wrap:
+                flags |= Qt.TextFlag.TextWordWrap
+            text = args["text"]
+            angle = float(args["rotation"])
+            opacity = float(args["opacity"])
+            placed: list[int] = []
+            for page_no in selected:
+                if context.is_cancelled():
+                    raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                page = writer.pages[page_no - 1]
+                mb = page.mediabox
+                width_pt, height_pt = float(mb.width), float(mb.height)
+                rotation = int(page.get("/Rotate", 0)) % 360
+                disp_w, disp_h = (height_pt, width_pt) if rotation in (90, 270) else (width_pt, height_pt)
+                x_pt = mm_to_pt(args["x_mm"])
+                y_pt = mm_to_pt(args["y_mm"])
+                if x_pt >= disp_w - 2.0 or y_pt >= disp_h - 2.0:
+                    raise ToolError(ErrorCode.INVALID_PARAMS, f"text position outside page {page_no}")
+                if wrap:
+                    box_w = mm_to_pt(args["box_width_mm"])
+                    if x_pt + box_w > disp_w + 0.5:
+                        raise ToolError(ErrorCode.INVALID_PARAMS, f"text box exceeds page width on page {page_no}")
+                else:
+                    box_w = disp_w - x_pt - 4.0
+                box_h = disp_h - y_pt - 2.0
+
+                def draw(
+                    painter,
+                    width,
+                    height,
+                    disp_w=disp_w,
+                    disp_h=disp_h,
+                    rotation=rotation,
+                    x_pt=x_pt,
+                    y_pt=y_pt,
+                    box_w=box_w,
+                    box_h=box_h,
+                ):
+                    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+                    painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
+                    painter.translate(width / 2.0, height / 2.0)
+                    if rotation:
+                        painter.rotate(-rotation)
+                    painter.setOpacity(opacity)
+                    font = _content_font(int(args["font_size"]), bool(args["bold"]))
+                    painter.setFont(font)
+                    painter.setPen(color)
+                    painter.translate(-disp_w / 2.0 + x_pt, -disp_h / 2.0 + y_pt)
+                    if angle:
+                        painter.rotate(angle)
+                    painter.drawText(QRectF(0.0, 0.0, box_w, box_h), int(flags), text)
+
+                overlay_path = staging / f".overlay-text-{page_no}.pdf"
+                _make_overlay(overlay_path, width_pt, height_pt, draw)
+                overlay_page = pypdf.PdfReader(str(overlay_path)).pages[0]
+                page.merge_page(overlay_page, over=True)
+                placed.append(page_no)
+                context.report_progress("add_text", len(placed), len(selected))
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {"staged_outputs": [staged], "text_pages": placed}
+
+        if op == "add_image":
+            from PySide6.QtCore import QRectF, Qt
+            from PySide6.QtGui import QImageReader, QPainter
+
+            _ensure_qt_app()
+            image_reader = QImageReader(str(args["image_path"]))
+            image_reader.setAutoTransform(True)
+            image = image_reader.read()
+            if image.isNull():
+                raise ToolError(
+                    ErrorCode.PDF_UNSUPPORTED_FEATURE,
+                    f"unable to read image: {Path(args['image_path']).name}",
+                )
+            nat_w = image.width() / 96.0 * 72.0
+            nat_h = image.height() / 96.0 * 72.0
+            reader = self._open(args["source"]["path"])
+            writer = pypdf.PdfWriter()
+            self._add_pages(writer, reader, list(range(1, len(reader.pages) + 1)))
+            self._copy_metadata(writer, reader)
+            selected = list(args["pages"])
+            keep = bool(args["keep_aspect"])
+            angle = float(args["rotation"])
+            opacity = float(args["opacity"])
+            placed = []
+            for page_no in selected:
+                if context.is_cancelled():
+                    raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                page = writer.pages[page_no - 1]
+                mb = page.mediabox
+                width_pt, height_pt = float(mb.width), float(mb.height)
+                rotation = int(page.get("/Rotate", 0)) % 360
+                disp_w, disp_h = (height_pt, width_pt) if rotation in (90, 270) else (width_pt, height_pt)
+                x_pt = mm_to_pt(args["x_mm"])
+                y_pt = mm_to_pt(args["y_mm"])
+                if x_pt >= disp_w - 2.0 or y_pt >= disp_h - 2.0:
+                    raise ToolError(ErrorCode.INVALID_PARAMS, f"image position outside page {page_no}")
+                w_mm, h_mm = args.get("width_mm"), args.get("height_mm")
+                if w_mm and h_mm:
+                    box_w, box_h = mm_to_pt(w_mm), mm_to_pt(h_mm)
+                elif w_mm:
+                    box_w = mm_to_pt(w_mm)
+                    box_h = box_w * nat_h / nat_w
+                elif h_mm:
+                    box_h = mm_to_pt(h_mm)
+                    box_w = box_h * nat_w / nat_h
+                else:
+                    box_w, box_h = nat_w, nat_h
+                    max_w, max_h = disp_w - x_pt - 2.0, disp_h - y_pt - 2.0
+                    shrink = min(1.0, max_w / box_w, max_h / box_h)
+                    box_w, box_h = box_w * shrink, box_h * shrink
+                if x_pt + box_w > disp_w + 0.5 or y_pt + box_h > disp_h + 0.5:
+                    raise ToolError(ErrorCode.INVALID_PARAMS, f"image box exceeds page {page_no}")
+
+                def draw(
+                    painter,
+                    width,
+                    height,
+                    disp_w=disp_w,
+                    disp_h=disp_h,
+                    rotation=rotation,
+                    x_pt=x_pt,
+                    y_pt=y_pt,
+                    box_w=box_w,
+                    box_h=box_h,
+                ):
+                    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+                    painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+                    painter.translate(width / 2.0, height / 2.0)
+                    if rotation:
+                        painter.rotate(-rotation)
+                    painter.setOpacity(opacity)
+                    painter.translate(
+                        -disp_w / 2.0 + x_pt + box_w / 2.0,
+                        -disp_h / 2.0 + y_pt + box_h / 2.0,
+                    )
+                    if angle:
+                        painter.rotate(angle)
+                    target_w, target_h = box_w, box_h
+                    if keep:
+                        ratio = min(box_w / nat_w, box_h / nat_h)
+                        target_w, target_h = nat_w * ratio, nat_h * ratio
+                    painter.drawImage(
+                        QRectF(-target_w / 2.0, -target_h / 2.0, target_w, target_h),
+                        image,
+                        QRectF(0.0, 0.0, float(image.width()), float(image.height())),
+                    )
+
+                overlay_path = staging / f".overlay-image-{page_no}.pdf"
+                _make_overlay(overlay_path, width_pt, height_pt, draw)
+                overlay_page = pypdf.PdfReader(str(overlay_path)).pages[0]
+                page.merge_page(overlay_page, over=True)
+                placed.append(page_no)
+                context.report_progress("add_image", len(placed), len(selected))
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {"staged_outputs": [staged], "image_pages": placed}
+
+        if op == "compress_lossy":
+            from PySide6.QtCore import QBuffer, QIODevice
+            from PySide6.QtGui import QImage
+            from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject, NumberObject
+
+            _ensure_qt_app()
+            source = args["source"]["path"]
+            dpi = int(args["dpi"])
+            quality = int(args["quality"])
+            grayscale = bool(args["grayscale"])
+            scale = dpi / 72.0
+            reader = self._open(source)
+            writer = pypdf.PdfWriter()
+            self._copy_metadata(writer, reader)
+            doc = pdfium.PdfDocument(source)
+            total = len(doc)
+            try:
+                for index in range(total):
+                    if context.is_cancelled():
+                        raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                    page = doc[index]
+                    bitmap = page.render(scale=scale)
+                    width_px, height_px = bitmap.width, bitmap.height
+                    image = QImage(
+                        bytes(bitmap.buffer),
+                        width_px,
+                        height_px,
+                        bitmap.stride,
+                        QImage.Format.Format_BGR888,
+                    ).copy()
+                    page.close()
+                    if grayscale:
+                        image = image.convertToFormat(QImage.Format.Format_Grayscale8)
+                    else:
+                        image = image.convertToFormat(QImage.Format.Format_RGB888)
+                    buffer = QBuffer()
+                    buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+                    if not image.save(buffer, "JPEG", quality):
+                        raise ToolError(ErrorCode.PDF_UNSUPPORTED_FEATURE, "unable to encode page as JPEG")
+                    jpeg = bytes(buffer.data())
+                    buffer.close()
+                    w_pt = round(width_px * 72.0 / dpi, 2)
+                    h_pt = round(height_px * 72.0 / dpi, 2)
+                    new_page = writer.add_blank_page(width=w_pt, height=h_pt)
+                    stream = DecodedStreamObject()
+                    stream.set_data(jpeg)
+                    stream[NameObject("/Type")] = NameObject("/XObject")
+                    stream[NameObject("/Subtype")] = NameObject("/Image")
+                    stream[NameObject("/Width")] = NumberObject(width_px)
+                    stream[NameObject("/Height")] = NumberObject(height_px)
+                    stream[NameObject("/ColorSpace")] = NameObject(
+                        "/DeviceGray" if grayscale else "/DeviceRGB"
+                    )
+                    stream[NameObject("/BitsPerComponent")] = NumberObject(8)
+                    stream[NameObject("/Filter")] = NameObject("/DCTDecode")
+                    image_ref = writer._add_object(stream)
+                    new_page[NameObject("/Resources")] = DictionaryObject(
+                        {
+                            NameObject("/XObject"): DictionaryObject(
+                                {NameObject("/Im0"): image_ref}
+                            )
+                        }
+                    )
+                    content = DecodedStreamObject()
+                    content.set_data(f"q {w_pt} 0 0 {h_pt} 0 0 cm /Im0 Do Q".encode("ascii"))
+                    new_page[NameObject("/Contents")] = writer._add_object(content)
+                    context.report_progress("compress_lossy", index + 1, total)
+            finally:
+                doc.close()
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {
+                "staged_outputs": [staged],
+                "pages": total,
+                "dpi": dpi,
+                "quality": quality,
+                "grayscale": grayscale,
+                "output_bytes": Path(staged["staged_path"]).stat().st_size,
+                "input_bytes": Path(source).stat().st_size,
+            }
 
         raise ToolError(ErrorCode.PDF_UNSUPPORTED_FEATURE, f"operation not supported: {op}")
 

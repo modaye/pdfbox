@@ -284,6 +284,23 @@ PROFILES: dict[str, InteractionProfile] = {
         selection_mode="none",
         preview_mode="live",
     ),
+    "pdf.add_text": _p(
+        "visual_editor",
+        document_view="single",
+        selection_mode="none",
+        preview_mode="live",
+    ),
+    "pdf.add_image": _p(
+        "visual_editor",
+        document_view="single",
+        selection_mode="none",
+        preview_mode="live",
+    ),
+    "pdf.compress_lossy": _p(
+        "simple_form",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
 }
 
 

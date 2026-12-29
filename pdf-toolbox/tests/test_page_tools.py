@@ -175,7 +175,7 @@ def test_duplicate_pages_at_specified_position(sample_pdf: Path, tmp_path: Path)
 
 def test_all_tools_share_catalog_refs_and_operations():
     registry = build_registry()
-    assert len(registry.list()) == 29
+    assert len(registry.list()) == 32
     ids = {t.id for t in registry.list()}
     assert ids == {
         "pdf.inspect", "pdf.split", "pdf.merge", "pdf.extract",
@@ -185,9 +185,10 @@ def test_all_tools_share_catalog_refs_and_operations():
         "pdf.reorder", "pdf.crop", "pdf.resize", "pdf.nup",
         "pdf.split_fixed", "pdf.split_odd_even", "pdf.split_bookmarks", "pdf.split_size",
         "pdf.interleave", "pdf.set_metadata", "pdf.to_images", "pdf.from_images",
-        "pdf.watermark", "pdf.add_page_numbers",
+        "pdf.watermark", "pdf.add_page_numbers", "pdf.add_text", "pdf.add_image",
+        "pdf.compress_lossy",
     }
-    # Twenty-six distinct Operations back twenty-nine tools (Tool != Operation != Engine)
+    # Twenty-nine distinct Operations back thirty-two tools (Tool != Operation != Engine)
     operations = {next(iter(t.requirements.operations)) for t in registry.list()}
     assert operations == {
         "inspect", "split_pages", "select_pages", "merge_documents", "rotate_pages",
@@ -195,5 +196,5 @@ def test_all_tools_share_catalog_refs_and_operations():
         "fill_form", "flatten_form", "reorder_pages", "crop_pages", "resize_pages", "nup",
         "split_fixed", "split_odd_even", "split_bookmarks", "split_size",
         "interleave", "set_metadata", "to_images", "from_images",
-        "watermark", "add_page_numbers",
+        "watermark", "add_page_numbers", "add_text", "add_image", "compress_lossy",
     }

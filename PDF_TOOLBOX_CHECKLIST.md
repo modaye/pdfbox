@@ -78,8 +78,8 @@
 
 | ID | 功能 | 优先级 | 引擎/模块 | 验收要点 | 状态 |
 |---|---|---|---|---|---|
-| E-01 | 添加文字（文本框、字体/字号/颜色/对齐） | P0 | PyMuPDF `insert_textbox` / `insert_htmlbox` | 所见即所得定位，支持中文 | [ ] |
-| E-02 | 添加图片（PNG/JPG，缩放/旋转/透明度） | P0 | PyMuPDF `insert_image` | 保持比例，可拖动定位 | [ ] |
+| E-01 | 添加文字（文本框、字体/字号/颜色/对齐） | P0 | PyMuPDF `insert_textbox` / `insert_htmlbox` | 所见即所得定位，支持中文 | [~] |
+| E-02 | 添加图片（PNG/JPG，缩放/旋转/透明度） | P0 | PyMuPDF `insert_image` | 保持比例，可拖动定位 | [~] |
 | E-03 | 添加页码（归入 E/P 共用入口） | P0 | PyMuPDF | 复用 P-22 | [x] |
 | E-04 | 添加水印（文字/图片、透明度、旋转、平铺） | P0 | PyMuPDF | 单页/全部/奇偶页，前景或背景 | [x] |
 | E-05 | 绘制直线/箭头/矩形/椭圆 | P1 | PyMuPDF `Shape` | 线宽/颜色/填充可调 | [ ] |
@@ -201,7 +201,7 @@
 
 | ID | 功能 | 优先级 | 引擎/模块 | 验收要点 | 状态 |
 |---|---|---|---|---|---|
-| Z-01 | 有损压缩（图片降采样/重编码） | P0 | Ghostscript / ocrmypdf / PyMuPDF | 可选 72/150/300 DPI 档位 | [ ] |
+| Z-01 | 有损压缩（图片降采样/重编码） | P0 | Ghostscript / ocrmypdf / PyMuPDF | 可选 72/150/300 DPI 档位 | [x] |
 | Z-02 | 无损压缩（对象流/重复对象清理） | P0 | pypdf `compress_identical_objects` | 文本与图像无损，体积下降 | [x] |
 | Z-03 | 图片压缩（JPEG / JPEG2000 / Flate） | P1 | PyMuPDF / Ghostscript | 质量因子可调 | [ ] |
 | Z-04 | 字体子集化 | P1 | PyMuPDF `subset_fonts` / Ghostscript | 仅保留已用字形 | [ ] |

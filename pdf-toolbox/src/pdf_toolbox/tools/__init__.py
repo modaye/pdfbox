@@ -4,8 +4,11 @@ from __future__ import annotations
 from pdf_toolbox.application.interaction import apply_profile
 from pdf_toolbox.application.registry import ToolRegistry
 from pdf_toolbox.tools import (
+    pdf_add_image,
     pdf_add_page_numbers,
+    pdf_add_text,
     pdf_compress_lossless,
+    pdf_compress_lossy,
     pdf_crop,
     pdf_delete_pages,
     pdf_duplicate,
@@ -65,6 +68,9 @@ TOOLS = (
     pdf_from_images.TOOL,
     pdf_watermark.TOOL,
     pdf_add_page_numbers.TOOL,
+    pdf_add_text.TOOL,
+    pdf_add_image.TOOL,
+    pdf_compress_lossy.TOOL,
 )
 
 
