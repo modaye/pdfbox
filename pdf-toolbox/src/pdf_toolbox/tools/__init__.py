@@ -4,6 +4,7 @@ from __future__ import annotations
 from pdf_toolbox.application.interaction import apply_profile
 from pdf_toolbox.application.registry import ToolRegistry
 from pdf_toolbox.tools import (
+    pdf_add_attachments,
     pdf_add_image,
     pdf_add_page_numbers,
     pdf_add_text,
@@ -16,6 +17,7 @@ from pdf_toolbox.tools import (
     pdf_delete_pages,
     pdf_duplicate,
     pdf_extract,
+    pdf_extract_attachments,
     pdf_extract_images,
     pdf_extract_text,
     pdf_decrypt,
@@ -27,10 +29,12 @@ from pdf_toolbox.tools import (
     pdf_insert,
     pdf_inspect,
     pdf_interleave,
+    pdf_list_fonts,
     pdf_merge,
     pdf_nup,
     pdf_remove_blank_pages,
     pdf_reorder,
+    pdf_replace_pages,
     pdf_resize,
     pdf_rotate,
     pdf_sanitize,
@@ -41,6 +45,7 @@ from pdf_toolbox.tools import (
     pdf_split_fixed,
     pdf_split_odd_even,
     pdf_split_size,
+    pdf_stitch,
     pdf_to_images,
     pdf_validate,
     pdf_watermark,
@@ -87,6 +92,11 @@ TOOLS = (
     pdf_compress_preset.TOOL,
     pdf_extract_images.TOOL,
     pdf_sanitize.TOOL,
+    pdf_stitch.TOOL,
+    pdf_replace_pages.TOOL,
+    pdf_extract_attachments.TOOL,
+    pdf_add_attachments.TOOL,
+    pdf_list_fonts.TOOL,
 )
 
 

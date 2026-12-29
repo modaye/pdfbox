@@ -22,7 +22,7 @@ def desktop(qtbot):
 def test_qml_loads_with_tool_catalog(desktop):
     app, engine, context = desktop
     assert len(engine.rootObjects()) == 1
-    assert context.catalog.rowCount() == 40
+    assert context.catalog.rowCount() == 45
     assert context.form.toolId == "pdf.inspect"
     assert context.catalog.data(context.catalog.index(0, 0), Qt.UserRole + 1) == "pdf.inspect"
     assert context.view == "workbench"

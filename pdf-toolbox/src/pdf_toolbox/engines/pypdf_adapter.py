@@ -39,6 +39,7 @@ OPERATIONS = frozenset(
         "watermark", "add_page_numbers", "add_text", "add_image", "compress_lossy",
         "booklet", "bates", "remove_blank_pages", "filter_pages", "scan_sensitive",
         "compress_preset", "extract_images", "sanitize",
+        "stitch", "replace_pages", "extract_attachments", "add_attachments", "list_fonts",
     }
 )
 
@@ -1949,6 +1950,207 @@ class PypdfAdapter:
                 ],
                 "total_matches": len(matches),
                 "matched_pages": report["matched_pages"],
+            }
+
+        if op == "stitch":
+            from pypdf.generic import DecodedStreamObject, NameObject
+
+            source = args["source"]["path"]
+            reader = self._open(source)
+            selected = list(args["pages"])
+            gap = mm_to_pt(args["gap_mm"])
+            direction = args["direction"]
+            dims: list[tuple[float, float]] = []
+            for page_no in selected:
+                page = reader.pages[page_no - 1]
+                mb = page.mediabox
+                width_pt, height_pt = float(mb.width), float(mb.height)
+                rotation = int(page.get("/Rotate", 0)) % 360
+                dims.append((height_pt, width_pt) if rotation in (90, 270) else (width_pt, height_pt))
+            if direction == "vertical":
+                total_w = max(w for w, _h in dims)
+                total_h = sum(h for _w, h in dims) + gap * (len(dims) - 1)
+            else:
+                total_w = sum(w for w, _h in dims) + gap * (len(dims) - 1)
+                total_h = max(h for _w, h in dims)
+            if total_w <= 0 or total_h <= 0 or total_w > 14400 or total_h > 14400:
+                raise ToolError(
+                    ErrorCode.INVALID_PARAMS,
+                    "stitched page exceeds the 14400pt (200in) limit; reduce the page range",
+                )
+            writer = pypdf.PdfWriter()
+            self._copy_metadata(writer, reader)
+            canvas = writer.add_blank_page(width=total_w, height=total_h)
+            if args["background"] == "black":
+                bg = DecodedStreamObject()
+                bg.set_data(
+                    f"q 0 0 0 rg 0 0 {total_w:.2f} {total_h:.2f} re f Q".encode("ascii")
+                )
+                canvas[NameObject("/Contents")] = writer._add_object(bg)
+            if direction == "vertical":
+                y_cursor = total_h
+                for idx, page_no in enumerate(selected):
+                    w, h = dims[idx]
+                    y = y_cursor - h
+                    x = (total_w - w) / 2.0
+                    src = reader.pages[page_no - 1]
+                    canvas.merge_transformed_page(
+                        src, _fit_transform(src, w, h, "contain", x, y), over=True
+                    )
+                    y_cursor = y - gap
+                    context.report_progress("stitch", idx + 1, len(selected))
+            else:
+                x_cursor = 0.0
+                for idx, page_no in enumerate(selected):
+                    w, h = dims[idx]
+                    x = x_cursor
+                    y = (total_h - h) / 2.0
+                    src = reader.pages[page_no - 1]
+                    canvas.merge_transformed_page(
+                        src, _fit_transform(src, w, h, "contain", x, y), over=True
+                    )
+                    x_cursor = x + w + gap
+                    context.report_progress("stitch", idx + 1, len(selected))
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {
+                "staged_outputs": [staged],
+                "pages_stitched": len(selected),
+                "direction": direction,
+                "width_pt": round(total_w, 2),
+                "height_pt": round(total_h, 2),
+            }
+
+        if op == "replace_pages":
+            source = args["source"]["path"]
+            replacement = args["replacement"]["path"]
+            reader = self._open(source)
+            rep_reader = self._open(replacement)
+            targets = list(args["pages"])
+            sources = list(args["replacement_pages"])
+            mapping = dict(zip(targets, sources))
+            writer = pypdf.PdfWriter()
+            for page_no in range(1, len(reader.pages) + 1):
+                if context.is_cancelled():
+                    raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                if page_no in mapping:
+                    writer.add_page(rep_reader.pages[mapping[page_no] - 1])
+                else:
+                    writer.add_page(reader.pages[page_no - 1])
+                context.report_progress("replace_pages", page_no, len(reader.pages))
+            self._copy_metadata(writer, reader)
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {
+                "staged_outputs": [staged],
+                "replaced_pages": targets,
+                "replacement_pages": sources,
+            }
+
+        if op == "extract_attachments":
+            import zipfile
+
+            source = args["source"]["path"]
+            reader = self._open(source)
+            filename = args.get("filename") or f"{Path(source).stem}_attachments.zip"
+            out_path = staging / filename
+            attachments = reader.attachments or {}
+            count = 0
+            with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as zf:
+                for name, items in attachments.items():
+                    for idx, data in enumerate(items):
+                        entry = name if len(items) == 1 else f"{idx + 1}_{name}"
+                        zf.writestr(entry, data)
+                        count += 1
+            context.report_progress("extract_attachments", 1, 1)
+            return {
+                "staged_outputs": [
+                    {"staged_path": str(out_path), "filename": filename, "expected_pages": None}
+                ],
+                "attachment_count": count,
+            }
+
+        if op == "add_attachments":
+            source = args["source"]["path"]
+            reader = self._open(source)
+            writer = pypdf.PdfWriter(clone_from=reader)
+            names: list[str] = []
+            for file_path in args["files"]:
+                path = Path(file_path)
+                writer.add_attachment(path.name, path.read_bytes())
+                names.append(path.name)
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {"staged_outputs": [staged], "attached": names}
+
+        if op == "list_fonts":
+            import json
+
+            source = args["source"]["path"]
+            reader = self._open(source)
+            total_pages = len(reader.pages)
+            fonts: dict[str, dict[str, Any]] = {}
+            for page_no, page in enumerate(reader.pages, start=1):
+                resources = page.get("/Resources")
+                if resources is None:
+                    continue
+                resources = resources.get_object() if hasattr(resources, "get_object") else resources
+                if not isinstance(resources, dict):
+                    continue
+                font_dict = resources.get("/Font")
+                if font_dict is None:
+                    continue
+                font_dict = font_dict.get_object() if hasattr(font_dict, "get_object") else font_dict
+                if not isinstance(font_dict, dict):
+                    continue
+                for _key, fref in font_dict.items():
+                    fobj = fref.get_object() if hasattr(fref, "get_object") else fref
+                    if not isinstance(fobj, dict):
+                        continue
+                    base_font = str(fobj.get("/BaseFont", "unknown")).lstrip("/")
+                    subtype = str(fobj.get("/Subtype", "unknown")).lstrip("/")
+                    descriptor = fobj.get("/FontDescriptor")
+                    if subtype == "Type0" and descriptor is None:
+                        descendants = fobj.get("/DescendantFonts")
+                        if descendants is not None:
+                            dlist = descendants.get_object() if hasattr(descendants, "get_object") else descendants
+                            if isinstance(dlist, list) and dlist:
+                                d0 = dlist[0].get_object() if hasattr(dlist[0], "get_object") else dlist[0]
+                                if isinstance(d0, dict):
+                                    descriptor = d0.get("/FontDescriptor")
+                    desc = None
+                    if descriptor is not None:
+                        desc = descriptor.get_object() if hasattr(descriptor, "get_object") else descriptor
+                    embedded = bool(
+                        isinstance(desc, dict)
+                        and any(k in desc for k in ("/FontFile", "/FontFile2", "/FontFile3"))
+                    )
+                    key = f"{base_font}|{subtype}|{embedded}"
+                    entry = fonts.get(key)
+                    if entry is None:
+                        entry = {
+                            "base_font": base_font,
+                            "subtype": subtype,
+                            "embedded": embedded,
+                            "pages": [],
+                        }
+                        fonts[key] = entry
+                    if page_no not in entry["pages"]:
+                        entry["pages"].append(page_no)
+            report = {
+                "source": Path(source).name,
+                "page_count": total_pages,
+                "font_count": len(fonts),
+                "non_embedded": sorted({f["base_font"] for f in fonts.values() if not f["embedded"]}),
+                "fonts": sorted(fonts.values(), key=lambda f: (f["base_font"], f["subtype"])),
+            }
+            filename = args.get("filename") or f"{Path(source).stem}_fonts.json"
+            out_path = staging / filename
+            out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+            context.report_progress("list_fonts", total_pages, total_pages)
+            return {
+                "staged_outputs": [
+                    {"staged_path": str(out_path), "filename": filename, "expected_pages": None}
+                ],
+                "font_count": len(fonts),
+                "non_embedded_count": len(report["non_embedded"]),
             }
 
         raise ToolError(ErrorCode.PDF_UNSUPPORTED_FEATURE, f"operation not supported: {op}")

@@ -39,12 +39,12 @@ P-17,交错混排（双面扫描交替页）,P,P1,pdf.interleave,multi_file_queu
 P-18,调整页面尺寸 / 内容缩放,P,P1,pdf.resize,page_selection,yes
 P-19,N-up 多页拼版（2/4/6/8/9 页每纸）,P,P1,pdf.nup,page_selection,yes
 P-20,小册子装订排版（Booklet Imposition）,P,P1,pdf.booklet,page_selection,yes
-P-21,多页拼接为单张长页,P,P1,,simple_form,no
+P-21,多页拼接为单张长页,P,P1,pdf.stitch,page_selection,yes
 P-22,添加页码（位置/格式/起始值/跳过首页）,P,P1,pdf.add_page_numbers,simple_form,yes
 P-23,添加 Bates 编号（法律编号）,P,P1,pdf.bates,simple_form,yes
 P-24,添加页眉/页脚（文字/图片/页码变量）,P,P1,,visual_editor,no
 P-25,自动检测并删除空白页,P,P1,pdf.remove_blank_pages,simple_form,yes
-P-26,替换页面（用另一 PDF 的页覆盖）,P,P1,,page_selection,no
+P-26,替换页面（用另一 PDF 的页覆盖）,P,P1,pdf.replace_pages,page_selection,yes
 P-27,"设置页面标签（Page Labels，如 i,1,2）",P,P2,,simple_form,no
 P-28,页面背景色 / 背景图,P,P2,,visual_editor,no
 P-29,/bookmark 与页面范围批量选择,P,P2,,page_selection,no
@@ -108,7 +108,7 @@ C-12,PDF → PDF/A（1b/2b/3b 归档）,C,P2,,conversion,no
 C-13,PDF → PDF/X（印前）,C,P2,,conversion,no
 C-14,PDF → EPUB / RTF,C,P2,,conversion,no
 C-15,提取全部内嵌图片 → ZIP,C,P1,pdf.extract_images,conversion,yes
-C-16,提取内嵌字体/附件,C,P2,,conversion,no
+C-16,提取内嵌字体/附件,C,P2,pdf.extract_attachments,conversion,yes
 C-17,按页/按书签分章导出,C,P1,,conversion,no
 C-18,导出为可搜索 PDF（OCR 副本）,C,P1,,conversion,no
 C-19,导出为无障碍音频/DAISY,C,P2,,conversion,no
@@ -206,13 +206,13 @@ F-16,表单模板库管理与复用,F,P2,,visual_editor,no
 M-01,查看文档信息（标题/作者/主题/关键词/创建修改日期/生成器）,M,P0,pdf.inspect,inspection,yes
 M-02,编辑文档信息（XMP 与 Info 字典）,M,P1,pdf.set_metadata,simple_form,yes
 M-03,全量结构报告（版本/字体/页面尺寸/权限/加密/对象数/附件）,M,P1,,inspection,no
-M-04,字体清单与嵌入状态,M,P1,,inspection,no
+M-04,字体清单与嵌入状态,M,P1,pdf.list_fonts,inspection,yes
 M-05,书签/目录查看与跳转（复用 V-04）,M,P0,,document_workspace,no
 M-06,书签编辑（新增/重命名/嵌套/排序/删除/设置目标）,M,P1,,simple_form,no
 M-07,从文档标题/大纲自动生成书签,M,P2,,simple_form,no
 M-08,链接清单（查看/编辑/删除全部内外部链接）,M,P1,,inspection,no
 M-09,命名目标（Named Destinations）管理,M,P2,,simple_form,no
-M-10,附件管理（添加/提取/重命名/删除内嵌文件）,M,P1,,simple_form,no
+M-10,附件管理（添加/提取/重命名/删除内嵌文件）,M,P1,pdf.add_attachments,simple_form,yes
 M-11,创建 PDF 包 / Portfolio（多文件打包）,M,P2,,simple_form,no
 M-12,检查/设置文档语言（`/Lang`）,M,P2,,inspection,no
 M-13,页面标签（Page Labels）设置（复用 P-27）,M,P2,,simple_form,no

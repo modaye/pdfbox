@@ -59,12 +59,12 @@
 | P-18 | 调整页面尺寸 / 内容缩放 | P1 | PyMuPDF `show_pdf_page` | A3/A4/Letter/自定义，居中缩放 | [x] |
 | P-19 | N-up 多页拼版（2/4/6/8/9 页每纸） | P1 | PyMuPDF | 可选顺序与边距 | [x] |
 | P-20 | 小册子装订排版（Booklet Imposition） | P1 | PyMuPDF | 页序按折页规则重排 | [x] |
-| P-21 | 多页拼接为单张长页 | P1 | PyMuPDF | 纵向/横向拼接，间距可调 | [ ] |
+| P-21 | 多页拼接为单张长页 | P1 | PyMuPDF | 纵向/横向拼接，间距可调 | [x] |
 | P-22 | 添加页码（位置/格式/起始值/跳过首页） | P1 | PyMuPDF `insert_text` | 支持前缀与奇偶页不同位置 | [x] |
 | P-23 | 添加 Bates 编号（法律编号） | P1 | PyMuPDF | 前缀+递增位数+后缀，批量一致 | [x] |
 | P-24 | 添加页眉/页脚（文字/图片/页码变量） | P1 | PyMuPDF | 支持奇偶页、首页不同 | [ ] |
 | P-25 | 自动检测并删除空白页 | P1 | PyMuPDF 内容密度分析 | 阈值可调，预览命中页 | [x] |
-| P-26 | 替换页面（用另一 PDF 的页覆盖） | P1 | pikepdf | 保留目标文档其余结构 | [ ] |
+| P-26 | 替换页面（用另一 PDF 的页覆盖） | P1 | pikepdf | 保留目标文档其余结构 | [x] |
 | P-27 | 设置页面标签（Page Labels，如 i,1,2） | P2 | pikepdf | 罗马/阿拉伯/字母编号体系 | [ ] |
 | P-28 | 页面背景色 / 背景图 | P2 | PyMuPDF | 仅展示层，不破坏内容 | [ ] |
 | P-29 | /bookmark 与页面范围批量选择 | P2 | QML | 按奇偶、区间、书签批量勾选 | [ ] |
@@ -145,7 +145,7 @@
 | C-13 | PDF → PDF/X（印前） | P2 | Ghostscript / 商业引擎 | 通过 Preflight | [ ] |
 | C-14 | PDF → EPUB / RTF | P2 | pandoc / Calibre | 基本内容可读 | [ ] |
 | C-15 | 提取全部内嵌图片 → ZIP | P1 | PyMuPDF `get_images` | 去重、按页命名、原格式导出 | [x] |
-| C-16 | 提取内嵌字体/附件 | P2 | pikepdf | 列出并导出 | [ ] |
+| C-16 | 提取内嵌字体/附件 | P2 | pikepdf | 列出并导出 | [~] |
 | C-17 | 按页/按书签分章导出 | P1 | pikepdf | 命名规则可配置 | [ ] |
 | C-18 | 导出为可搜索 PDF（OCR 副本） | P1 | ocrmypdf | 保留原外观叠加文字层 | [ ] |
 | C-19 | 导出为无障碍音频/DAISY | P2 | 外部 TTS | 可选扩展 | [ ] |
@@ -273,13 +273,13 @@
 | M-01 | 查看文档信息（标题/作者/主题/关键词/创建修改日期/生成器） | P0 | pypdf `PdfReader.metadata` | 字段完整可读 | [x] |
 | M-02 | 编辑文档信息（XMP 与 Info 字典） | P1 | pikepdf / PyMuPDF | 保存后重新打开一致 | [~] |
 | M-03 | 全量结构报告（版本/字体/页面尺寸/权限/加密/对象数/附件） | P1 | pikepdf + PyMuPDF | 可导出 JSON/HTML 报告 | [ ] |
-| M-04 | 字体清单与嵌入状态 | P1 | PyMuPDF `get_fonts` | 标注未嵌入字体 | [ ] |
+| M-04 | 字体清单与嵌入状态 | P1 | PyMuPDF `get_fonts` | 标注未嵌入字体 | [x] |
 | M-05 | 书签/目录查看与跳转（复用 V-04） | P0 | PyMuPDF `get_toc` | 层级正确 | [ ] |
 | M-06 | 书签编辑（新增/重命名/嵌套/排序/删除/设置目标） | P1 | PyMuPDF `set_toc` | 修改后跳转准确 | [ ] |
 | M-07 | 从文档标题/大纲自动生成书签 | P2 | PyMuPDF + 版式分析 | 可人工确认 | [ ] |
 | M-08 | 链接清单（查看/编辑/删除全部内外部链接） | P1 | PyMuPDF `get_links` | 链接目标准确 | [ ] |
 | M-09 | 命名目标（Named Destinations）管理 | P2 | pikepdf | 增删改 | [ ] |
-| M-10 | 附件管理（添加/提取/重命名/删除内嵌文件） | P1 | pikepdf `attachments` | 常见格式可提取 | [ ] |
+| M-10 | 附件管理（添加/提取/重命名/删除内嵌文件） | P1 | pikepdf `attachments` | 常见格式可提取 | [~] |
 | M-11 | 创建 PDF 包 / Portfolio（多文件打包） | P2 | pikepdf | 包含文件清单与收藏夹 | [ ] |
 | M-12 | 检查/设置文档语言（`/Lang`） | P2 | pikepdf | 影响读屏发音 | [ ] |
 | M-13 | 页面标签（Page Labels）设置（复用 P-27） | P2 | pikepdf | 与页码显示一致 | [ ] |

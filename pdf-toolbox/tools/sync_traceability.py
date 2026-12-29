@@ -22,6 +22,8 @@ PARTIAL = {
     "F-02": "复选框与下拉已验证，单选按钮组待补回归",
     "E-01": "文字叠加引擎与 pdf.add_text 已落地（中文渲染/换行已验证），Qt 生成的 ToUnicode 会把部分汉字映射为康熙部首码位（复制/搜索需 NFKC 归一化），拖动定位交互待 UI",
     "E-02": "图片叠加引擎与 pdf.add_image 已落地（定位/等比/旋转/透明度已验证），拖动定位交互待 UI",
+    "M-10": "pdf.add_attachments / pdf.extract_attachments 已落地（添加、提取、往返保留），重命名与删除待后续补充",
+    "C-16": "pdf.extract_attachments 已支持导出内嵌附件（ZIP），内嵌字体文件导出待后续补充（字体清单见 M-04 / pdf.list_fonts）",
 }
 MANUAL_STATUS = {
     "P-10": ("partial", "UndoStack 命令模式基础层已落地，待 M1 与 TaskStore/UI 集成"),

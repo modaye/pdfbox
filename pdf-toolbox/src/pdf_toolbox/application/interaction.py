@@ -343,6 +343,35 @@ PROFILES: dict[str, InteractionProfile] = {
         document_view="single",
         preview_mode="document_summary",
     ),
+    "pdf.stitch": _p(
+        "page_selection",
+        document_view="page_grid",
+        preview_mode="document_summary",
+    ),
+    "pdf.replace_pages": _p(
+        "page_selection",
+        source_mode="multiple_pdf",
+        document_view="page_grid",
+        selection_mode="pages",
+        preview_mode="document_summary",
+    ),
+    "pdf.extract_attachments": _p(
+        "conversion",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.add_attachments": _p(
+        "simple_form",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.list_fonts": _p(
+        "inspection",
+        document_view="single",
+        preview_mode="result",
+        output_mode="report",
+        result_presentation="report",
+    ),
 }
 
 
