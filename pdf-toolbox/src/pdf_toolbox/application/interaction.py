@@ -13,6 +13,7 @@ TEMPLATES: tuple[str, ...] = (
     "simple_form",
     "page_selection",
     "multi_file_queue",
+    "image_queue",
     "visual_editor",
     "conversion",
     "recognition",
@@ -30,7 +31,7 @@ WORKSPACE_SURFACES: tuple[str, ...] = (
 
 ALL_MAPPING_TEMPLATES: tuple[str, ...] = TEMPLATES + WORKSPACE_SURFACES
 
-SOURCE_MODES: tuple[str, ...] = ("single_pdf", "multiple_pdf", "document_or_none", "none")
+SOURCE_MODES: tuple[str, ...] = ("single_pdf", "multiple_pdf", "multiple_files", "document_or_none", "none")
 DOCUMENT_VIEWS: tuple[str, ...] = ("none", "single", "page_grid", "file_queue", "preview")
 SELECTION_MODES: tuple[str, ...] = ("none", "pages", "ordered_files", "region", "fields")
 PREVIEW_MODES: tuple[str, ...] = ("none", "live", "document_summary", "result")
@@ -182,6 +183,11 @@ PROFILES: dict[str, InteractionProfile] = {
         document_view="single",
         preview_mode="document_summary",
     ),
+    "pdf.set_metadata": _p(
+        "simple_form",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
     "pdf.extract_text": _p(
         "conversion",
         document_view="single",
@@ -224,38 +230,28 @@ PROFILES: dict[str, InteractionProfile] = {
         preview_mode="document_summary",
     ),
     "pdf.split_fixed": _p(
-        "page_selection",
-        document_view="page_grid",
-        selection_mode="pages",
+        "simple_form",
+        document_view="single",
         preview_mode="document_summary",
     ),
     "pdf.split_odd_even": _p(
-        "page_selection",
-        document_view="page_grid",
-        selection_mode="pages",
+        "simple_form",
+        document_view="single",
         preview_mode="document_summary",
     ),
     "pdf.split_bookmarks": _p(
-        "page_selection",
-        document_view="page_grid",
-        selection_mode="pages",
+        "simple_form",
+        document_view="single",
         preview_mode="document_summary",
     ),
     "pdf.split_size": _p(
-        "page_selection",
-        document_view="page_grid",
-        selection_mode="pages",
+        "simple_form",
+        document_view="single",
         preview_mode="document_summary",
     ),
     "pdf.interleave": _p(
-        "multi_file_queue",
-        source_mode="multiple_pdf",
-        document_view="file_queue",
-        selection_mode="ordered_files",
-        preview_mode="document_summary",
-    ),
-    "pdf.set_metadata": _p(
         "simple_form",
+        source_mode="multiple_pdf",
         document_view="single",
         preview_mode="document_summary",
     ),
@@ -266,8 +262,8 @@ PROFILES: dict[str, InteractionProfile] = {
         preview_mode="document_summary",
     ),
     "pdf.from_images": _p(
-        "conversion",
-        source_mode="multiple_pdf",
+        "image_queue",
+        source_mode="multiple_files",
         document_view="file_queue",
         selection_mode="ordered_files",
         preview_mode="document_summary",
@@ -302,8 +298,8 @@ PROFILES: dict[str, InteractionProfile] = {
         preview_mode="document_summary",
     ),
     "pdf.booklet": _p(
-        "page_selection",
-        document_view="page_grid",
+        "simple_form",
+        document_view="single",
         preview_mode="document_summary",
     ),
     "pdf.bates": _p(

@@ -28,3 +28,12 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# QML files and SVG resources must ship inside installed wheels, not only in the source checkout.
+[tool.setuptools.package-data]
+pdf_toolbox = [
+    "desktop/qml/*.qml",
+    "desktop/qml/**/*.qml",
+    "desktop/qml/**/*.svg",
+    "desktop/qml/**/qmldir",
+]

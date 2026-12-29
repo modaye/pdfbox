@@ -141,3 +141,24 @@ def _controls(node: dict) -> list[tuple[str, dict]]:
         for child in node.get(key, []) or []:
             result.extend(_controls(child))
     return result
+
+
+def test_open_document_navigates_to_reader(qtbot, sample_pdf: Path):
+    app, engine, context = build_app()
+    assert context.openDocument(str(sample_pdf))
+    assert context.view == "document"
+    qtbot.waitUntil(lambda: context.pdf.pageCount == 6, timeout=5000)
+    assert context.pdf.documentPath == str(sample_pdf)
+    context.pdf.closeDocument()
+    engine.deleteLater()
+    app.processEvents()
+
+
+def test_local_file_url_round_trip(desktop, tmp_path: Path):
+    from PySide6.QtCore import QUrl
+
+    _, _, context = desktop
+    path = tmp_path / "folder with spaces" / "文档.pdf"
+    url = context.localFileUrl(str(path))
+    # QUrl.toLocalFile() returns forward slashes on Windows; compare paths, not raw strings.
+    assert Path(QUrl(url).toLocalFile()).resolve() == path.resolve()

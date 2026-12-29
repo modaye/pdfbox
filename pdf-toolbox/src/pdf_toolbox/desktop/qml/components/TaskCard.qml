@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Material
 import QtQuick.Controls
 import QtQuick.Layouts
 import Toolbox.UI 1.0
@@ -12,6 +11,15 @@ Rectangle {
     property string detail: ""
     property string artifactsJson: "[]"
     property bool compact: false
+
+    function displayTitle(id) {
+        for (var i = 0; i < app.catalog.rowCount(); i++) {
+            var idx = app.catalog.index(i, 0)
+            if (app.catalog.data(idx, Qt.UserRole + 1) === id)
+                return app.catalog.data(idx, Qt.UserRole + 2) || id
+        }
+        return id
+    }
 
     readonly property color statusColor: {
         if (root.status === "succeeded") return Theme.success
@@ -52,7 +60,9 @@ Rectangle {
                     anchors.centerIn: parent
                     source: root.status === "failed"
                             ? Qt.resolvedUrl("../icons/inspect.svg")
-                            : Qt.resolvedUrl("../icons/check-circle.svg")
+                            : (root.status === "succeeded"
+                               ? Qt.resolvedUrl("../icons/check-circle.svg")
+                               : Qt.resolvedUrl("../icons/clock.svg"))
                     size: 15
                     color: root.statusColor
                 }
@@ -63,7 +73,7 @@ Rectangle {
                 spacing: 1
                 Label {
                     Layout.fillWidth: true
-                    text: root.toolId
+                    text: root.displayTitle(root.toolId)
                     font.pixelSize: Theme.fontSm
                     font.weight: Font.DemiBold
                     color: Theme.text
@@ -106,7 +116,7 @@ Rectangle {
                     text: "打开 " + modelData.name
                     flat: true
                     font.pixelSize: Theme.fontXs
-                    onClicked: app.openPdf(modelData.path)
+                    onClicked: app.openDocument(modelData.path)
                 }
             }
         }

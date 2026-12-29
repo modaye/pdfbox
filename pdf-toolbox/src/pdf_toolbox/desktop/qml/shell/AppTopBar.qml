@@ -1,12 +1,12 @@
 import QtQuick
-import QtQuick.Controls.Material
 import QtQuick.Controls
 import QtQuick.Layouts
 import Toolbox.UI 1.0
+import "../components"
 
 Rectangle {
     id: root
-    height: 48
+    height: Theme.headerHeight
     color: Theme.surface
 
     property string docTitle: ""
@@ -25,43 +25,51 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Theme.spaceMd
-        anchors.rightMargin: Theme.spaceMd
+        anchors.leftMargin: Theme.spaceLg
+        anchors.rightMargin: Theme.spaceLg
         spacing: Theme.spaceMd
 
         Rectangle {
-            width: 28
-            height: 28
-            radius: 7
+            Layout.preferredWidth: 30
+            Layout.preferredHeight: 30
+            radius: 8
             color: Theme.accent
             Label {
                 anchors.centerIn: parent
                 text: "PDF"
                 font.pixelSize: 9
                 font.weight: Font.Bold
-                color: "#ffffff"
+                color: "#FFFFFF"
             }
         }
 
-        Label {
-            text: "PDF Toolbox"
-            font.pixelSize: Theme.fontLg
-            font.weight: Font.DemiBold
-            color: Theme.text
+        ColumnLayout {
+            spacing: 0
+            Label {
+                text: "PDF Toolbox"
+                font.pixelSize: Theme.fontMd
+                font.weight: Font.DemiBold
+                color: Theme.text
+            }
+            Label {
+                text: "本地文档工作台"
+                font.pixelSize: 10
+                color: Theme.textMuted
+            }
         }
 
         Rectangle {
-            width: 1
-            height: 20
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: 24
             color: Theme.border
         }
 
         Label {
             Layout.fillWidth: true
-            text: root.hasDocument ? root.docTitle : "未打开文档"
+            text: root.hasDocument ? root.docTitle : "欢迎使用 PDF Toolbox"
             font.pixelSize: Theme.fontSm
             color: root.hasDocument ? Theme.textSecondary : Theme.textMuted
-            elide: Text.ElideRight
+            elide: Text.ElideMiddle
         }
 
         Button {

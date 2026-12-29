@@ -103,6 +103,12 @@ def _human_label(name: str) -> str:
 
 
 def _infer_widget(name: str, node: dict[str, Any], hint: str | None) -> str:
+    supported_hints = {
+        "file-picker", "output-target-picker", "password-field",
+        "page-range-picker", "file-list-picker",
+    }
+    if hint and hint not in supported_hints:
+        return "unsupported"
     if hint == "file-picker":
         return "file"
     if hint == "output-target-picker":
@@ -111,6 +117,8 @@ def _infer_widget(name: str, node: dict[str, Any], hint: str | None) -> str:
         return "password"
     if hint == "page-range-picker":
         return "text"
+    if hint == "file-list-picker":
+        return "json"
     if "enum" in node:
         return "combo"
     node_type = node.get("type")
@@ -118,7 +126,9 @@ def _infer_widget(name: str, node: dict[str, Any], hint: str | None) -> str:
         items = _deref(node.get("items", {}), node.get("items", {}))
         if "enum" in items:
             return "multichoice"
-        return "text"
+        if items.get("type") == "string":
+            return "list"
+        return "json"
     if node_type == "boolean":
         return "checkbox"
     if node_type in ("integer", "number"):
@@ -133,6 +143,10 @@ def _default_value(node: dict[str, Any], widget: str) -> Any:
         return node["default"]
     if widget == "checkbox":
         return False
+    if widget == "list":
+        return []
+    if widget == "json":
+        return [] if node.get("type") == "array" else {}
     if widget == "multichoice":
         return list(node.get("enum", []))
     if widget == "combo" and node.get("enum"):
@@ -164,7 +178,7 @@ def build_fields(schema: dict[str, Any], ui_schema: dict[str, Any]) -> list[Form
                     widget="json",
                     required=top in set(schema.get("required", [])),
                     description=str(node.get("description", "")),
-                    value="",
+                    value={},
                     field_type="object",
                     scope=scope,
                 )
@@ -251,7 +265,8 @@ class FormFieldModel(QAbstractListModel):
             ROLE_CHOICES: "|".join(str(c) for c in f.choices),
             ROLE_VALUE: (
                 bool(f.value) if f.widget == "checkbox"
-                else (json.dumps(f.value, ensure_ascii=False) if isinstance(f.value, dict)
+                else (json.dumps(f.value, ensure_ascii=False)
+                      if f.widget == "json" or isinstance(f.value, dict)
                       else (",".join(str(v) for v in f.value) if isinstance(f.value, list)
                             else ("" if f.value is None else str(f.value))))
             ),
@@ -334,20 +349,27 @@ class FormState(QObject):
             return
         if model_field.widget == "json":
             text = str(value or "").strip()
+            expected_array = model_field.field_type == "array"
             if not text:
-                coerced: Any = {}
+                coerced: Any = [] if expected_array else {}
             else:
                 try:
                     coerced = json.loads(text)
-                    if not isinstance(coerced, dict):
-                        raise ValueError("expected JSON object")
+                    valid = isinstance(coerced, list) if expected_array else isinstance(coerced, dict)
+                    if not valid:
+                        expected = "数组" if expected_array else "对象"
+                        raise ValueError(f"expected JSON {expected}")
                 except (ValueError, TypeError):
-                    self._set_error(f"{model_field.label}: 需要合法的 JSON 对象")
+                    expected = "数组" if expected_array else "对象"
+                    self._set_error(f"{model_field.label}: 需要合法的 JSON {expected}")
                     return
         elif model_field.widget == "checkbox":
             coerced: Any = bool(value) if isinstance(value, bool) else str(value).lower() in ("true", "1", "yes")
         elif model_field.widget == "multichoice":
             coerced = [v for v in (value if isinstance(value, list) else str(value).split(",")) if v]
+        elif model_field.widget == "list":
+            raw_values = value if isinstance(value, list) else str(value).split(",")
+            coerced = [str(v).strip() for v in raw_values if str(v).strip()]
         elif model_field.widget == "combo":
             raw = value
             choices = model_field.choices
@@ -394,10 +416,13 @@ class FormState(QObject):
 
     @Slot(str, result=str)
     def fieldValue(self, path: str) -> str:
+        model_field = next((f for f in self._model.fields if f.path == path), None)
         value = self._model.value(path)
         if value is None:
             return ""
         if isinstance(value, list):
+            if model_field is not None and model_field.widget == "list":
+                return ", ".join(str(v) for v in value)
             return json.dumps(value, ensure_ascii=False)
         return str(value)
 
