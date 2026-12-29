@@ -22,7 +22,7 @@ def desktop(qtbot):
 def test_qml_loads_with_tool_catalog(desktop):
     app, engine, context = desktop
     assert len(engine.rootObjects()) == 1
-    assert context.catalog.rowCount() == 37
+    assert context.catalog.rowCount() == 50
     assert context.form.toolId == "pdf.inspect"
     assert context.catalog.data(context.catalog.index(0, 0), Qt.UserRole + 1) == "pdf.inspect"
     assert context.view == "workbench"
@@ -160,4 +160,5 @@ def test_local_file_url_round_trip(desktop, tmp_path: Path):
     _, _, context = desktop
     path = tmp_path / "folder with spaces" / "文档.pdf"
     url = context.localFileUrl(str(path))
-    assert QUrl(url).toLocalFile() == str(path.resolve())
+    # QUrl.toLocalFile() returns forward slashes on Windows; compare paths, not raw strings.
+    assert Path(QUrl(url).toLocalFile()).resolve() == path.resolve()

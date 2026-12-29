@@ -175,7 +175,7 @@ def test_duplicate_pages_at_specified_position(sample_pdf: Path, tmp_path: Path)
 
 def test_all_tools_share_catalog_refs_and_operations():
     registry = build_registry()
-    assert len(registry.list()) == 37
+    assert len(registry.list()) == 50
     ids = {t.id for t in registry.list()}
     assert ids == {
         "pdf.inspect", "pdf.split", "pdf.merge", "pdf.extract",
@@ -187,9 +187,12 @@ def test_all_tools_share_catalog_refs_and_operations():
         "pdf.interleave", "pdf.set_metadata", "pdf.to_images", "pdf.from_images",
         "pdf.watermark", "pdf.add_page_numbers", "pdf.add_text", "pdf.add_image",
         "pdf.compress_lossy", "pdf.booklet", "pdf.bates", "pdf.remove_blank_pages",
-        "pdf.filter_pages", "pdf.scan_sensitive",
+        "pdf.filter_pages", "pdf.scan_sensitive", "pdf.compress_preset",
+        "pdf.extract_images", "pdf.sanitize", "pdf.stitch", "pdf.replace_pages",
+        "pdf.extract_attachments", "pdf.add_attachments", "pdf.list_fonts",
+        "pdf.header_footer", "pdf.to_tiff", "pdf.structure_report", "pdf.hash", "pdf.cover_image",
     }
-    # Thirty-four distinct Operations back thirty-seven tools (Tool != Operation != Engine)
+    # Forty-seven distinct Operations back fifty tools (Tool != Operation != Engine)
     operations = {next(iter(t.requirements.operations)) for t in registry.list()}
     assert operations == {
         "inspect", "split_pages", "select_pages", "merge_documents", "rotate_pages",
@@ -199,4 +202,7 @@ def test_all_tools_share_catalog_refs_and_operations():
         "interleave", "set_metadata", "to_images", "from_images",
         "watermark", "add_page_numbers", "add_text", "add_image", "compress_lossy",
         "booklet", "bates", "remove_blank_pages", "filter_pages", "scan_sensitive",
+        "compress_preset", "extract_images", "sanitize", "stitch", "replace_pages",
+        "extract_attachments", "add_attachments", "list_fonts",
+        "header_footer", "to_tiff", "structure_report", "hash", "cover_image",
     }

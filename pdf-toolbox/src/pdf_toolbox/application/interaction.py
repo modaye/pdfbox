@@ -254,10 +254,6 @@ PROFILES: dict[str, InteractionProfile] = {
         source_mode="multiple_pdf",
         document_view="single",
         preview_mode="document_summary",
-    ),    "pdf.set_metadata": _p(
-        "simple_form",
-        document_view="single",
-        preview_mode="document_summary",
     ),
     "pdf.to_images": _p(
         "conversion",
@@ -327,6 +323,79 @@ PROFILES: dict[str, InteractionProfile] = {
         preview_mode="result",
         output_mode="report",
         result_presentation="report",
+    ),
+    "pdf.compress_preset": _p(
+        "simple_form",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.extract_images": _p(
+        "conversion",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.sanitize": _p(
+        "security_workflow",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.stitch": _p(
+        "page_selection",
+        document_view="page_grid",
+        preview_mode="document_summary",
+    ),
+    "pdf.replace_pages": _p(
+        "page_selection",
+        source_mode="multiple_pdf",
+        document_view="page_grid",
+        selection_mode="pages",
+        preview_mode="document_summary",
+    ),
+    "pdf.extract_attachments": _p(
+        "conversion",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.add_attachments": _p(
+        "simple_form",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.list_fonts": _p(
+        "inspection",
+        document_view="single",
+        preview_mode="result",
+        output_mode="report",
+        result_presentation="report",
+    ),
+    "pdf.header_footer": _p(
+        "simple_form",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.to_tiff": _p(
+        "conversion",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.structure_report": _p(
+        "inspection",
+        document_view="single",
+        preview_mode="result",
+        output_mode="report",
+        result_presentation="report",
+    ),
+    "pdf.hash": _p(
+        "inspection",
+        document_view="single",
+        preview_mode="result",
+        output_mode="report",
+        result_presentation="report",
+    ),
+    "pdf.cover_image": _p(
+        "conversion",
+        document_view="single",
+        preview_mode="document_summary",
     ),
 }
 

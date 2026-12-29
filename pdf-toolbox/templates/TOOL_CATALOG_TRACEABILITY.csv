@@ -19,42 +19,42 @@ V-17,,可自定义快捷键,P1,V,,,,,,,no,,not_started,
 V-18,,演示/幻灯片模式,P2,V,,,,,,,no,,not_started,
 V-19,,SyncTeX 正向/反向搜索,P2,V,,,,,,,no,,not_started,
 V-20,,无障碍读屏与键盘全导航,P2,V,,,,,,,no,,not_started,
-P-01,pdf.merge,合并多个 PDF（含指定页范围）,P0,P,merge_documents,1,medium,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-P-02,pdf.split,按页码/范围拆分,P0,P,split_pages,1,medium,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-P-03,pdf.extract,提取指定页为新 PDF,P0,P,select_pages,1,low,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
+P-01,pdf.merge,合并多个 PDF（含指定页范围）,P0,P,merge_documents,1,medium,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+P-02,pdf.split,按页码/范围拆分,P0,P,split_pages,1,medium,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+P-03,pdf.extract,提取指定页为新 PDF,P0,P,select_pages,1,low,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 P-04,pdf.delete_pages,删除指定页,P0,P,select_pages,1,medium,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,partial,缺缩略图多选与撤销栈（待 P-10/UI）
-P-05,pdf.insert,插入/导入其他 PDF 的页,P0,P,merge_documents,1,medium,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
+P-05,pdf.insert,插入/导入其他 PDF 的页,P0,P,merge_documents,1,medium,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 P-06,pdf.reorder,拖拽重排页面,P0,P,reorder_pages,1,low,pypdf|pypdfium2,guaranteed,write_output_root,yes,synthetic-6p-001,partial,重排引擎与 pdf.reorder 已落地，缩略图拖拽交互待 UI（P2）
-P-07,pdf.rotate,旋转页面（90/180/270，单页或全部）,P0,P,rotate_pages,1,low,pypdf|pypdfium2,guaranteed,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
+P-07,pdf.rotate,旋转页面（90/180/270，单页或全部）,P0,P,rotate_pages,1,low,pypdf|pypdfium2,guaranteed,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 P-08,pdf.crop,裁剪页面（可视化选区）,P0,P,crop_pages,1,low,pypdf|pypdfium2,best_effort,write_output_root,yes,synthetic-6p-001,partial,裁剪引擎与 pdf.crop 已落地，可视化选区交互待 UI（P3）
-P-09,pdf.duplicate_pages,复制/重复页面,P0,P,select_pages,1,low,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
+P-09,pdf.duplicate_pages,复制/重复页面,P0,P,select_pages,1,low,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 P-10,,撤销 / 重做页面操作栈,P0,P,,,,,,,yes,,partial,UndoStack 命令模式基础层已落地，待 M1 与 TaskStore/UI 集成
 P-11,,自动纠偏旋转（检测页面方向）,P1,P,,,,,,,no,,not_started,
-P-12,pdf.split_bookmarks,按书签层级拆分,P1,P,split_bookmarks,1,medium,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-P-13,pdf.split_size,按目标文件大小拆分,P1,P,split_size,1,medium,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-P-14,pdf.split_fixed,按固定页数拆分,P1,P,split_fixed,1,medium,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-P-15,pdf.split_odd_even,按奇偶页拆分,P1,P,split_odd_even,1,medium,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
+P-12,pdf.split_bookmarks,按书签层级拆分,P1,P,split_bookmarks,1,medium,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+P-13,pdf.split_size,按目标文件大小拆分,P1,P,split_size,1,medium,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+P-14,pdf.split_fixed,按固定页数拆分,P1,P,split_fixed,1,medium,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+P-15,pdf.split_odd_even,按奇偶页拆分,P1,P,split_odd_even,1,medium,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 P-16,,按指定区域文本变化拆分,P1,P,,,,,,,no,,not_started,
-P-17,pdf.interleave,交错混排（双面扫描交替页）,P1,P,interleave,1,low,pypdf|pypdfium2,guaranteed,write_output_root,no,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-P-18,pdf.resize,调整页面尺寸 / 内容缩放,P1,P,resize_pages,1,low,pypdf|pypdfium2,best_effort,write_output_root,no,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-P-19,pdf.nup,N-up 多页拼版（2/4/6/8/9 页每纸）,P1,P,nup,1,low,pypdf|pypdfium2,best_effort,write_output_root,no,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-P-20,pdf.booklet,小册子装订排版（Booklet Imposition）,P1,P,booklet,1,low,pypdf|pypdfium2,best_effort,write_output_root,no,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-P-21,,多页拼接为单张长页,P1,P,,,,,,,no,,not_started,
-P-22,pdf.add_page_numbers,添加页码（位置/格式/起始值/跳过首页）,P1,P,add_page_numbers,1,low,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-P-23,pdf.bates,添加 Bates 编号（法律编号）,P1,P,bates,1,low,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-P-24,,添加页眉/页脚（文字/图片/页码变量）,P1,P,,,,,,,no,,not_started,
-P-25,pdf.remove_blank_pages,自动检测并删除空白页,P1,P,remove_blank_pages,1,low,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-P-26,,替换页面（用另一 PDF 的页覆盖）,P1,P,,,,,,,no,,not_started,
+P-17,pdf.interleave,交错混排（双面扫描交替页）,P1,P,interleave,1,low,pypdf|pypdfium2,guaranteed,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+P-18,pdf.resize,调整页面尺寸 / 内容缩放,P1,P,resize_pages,1,low,pypdf|pypdfium2,best_effort,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+P-19,pdf.nup,N-up 多页拼版（2/4/6/8/9 页每纸）,P1,P,nup,1,low,pypdf|pypdfium2,best_effort,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+P-20,pdf.booklet,小册子装订排版（Booklet Imposition）,P1,P,booklet,1,low,pypdf|pypdfium2,best_effort,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+P-21,pdf.stitch,多页拼接为单张长页,P1,P,stitch,1,low,pypdf|pypdfium2,best_effort,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+P-22,pdf.add_page_numbers,添加页码（位置/格式/起始值/跳过首页）,P1,P,add_page_numbers,1,low,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+P-23,pdf.bates,添加 Bates 编号（法律编号）,P1,P,bates,1,low,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+P-24,pdf.header_footer,添加页眉/页脚（文字/图片/页码变量）,P1,P,header_footer,1,low,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,partial,pdf.header_footer 已支持文字/变量/奇偶页不同/跳过首页/页范围，图片页眉页脚待后续补充
+P-25,pdf.remove_blank_pages,自动检测并删除空白页,P1,P,remove_blank_pages,1,low,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+P-26,pdf.replace_pages,替换页面（用另一 PDF 的页覆盖）,P1,P,replace_pages,1,low,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 P-27,,"设置页面标签（Page Labels，如 i,1,2）",P2,P,,,,,,,no,,not_started,
 P-28,,页面背景色 / 背景图,P2,P,,,,,,,no,,not_started,
 P-29,,/bookmark 与页面范围批量选择,P2,P,,,,,,,no,,not_started,
 P-30,,页面尺寸/旋转一致性检查与规范化,P2,P,,,,,,,no,,not_started,
-P-31,pdf.filter_pages,按文本/元数据条件筛选页面,P2,P,filter_pages,1,low,pypdf|pypdfium2,best_effort,write_output_root,no,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
+P-31,pdf.filter_pages,按文本/元数据条件筛选页面,P2,P,filter_pages,1,low,pypdf|pypdfium2,best_effort,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 P-32,,页面操作历史快照与文件版本对比,P2,P,,,,,,,no,,not_started,
 E-01,pdf.add_text,添加文字（文本框、字体/字号/颜色/对齐）,P0,E,add_text,1,low,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,partial,文字叠加引擎与 pdf.add_text 已落地（中文渲染/换行已验证），Qt 生成的 ToUnicode 会把部分汉字映射为康熙部首码位（复制/搜索需 NFKC 归一化），拖动定位交互待 UI
 E-02,pdf.add_image,添加图片（PNG/JPG，缩放/旋转/透明度）,P0,E,add_image,1,low,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,partial,图片叠加引擎与 pdf.add_image 已落地（定位/等比/旋转/透明度已验证），拖动定位交互待 UI
-E-03,pdf.add_page_numbers,添加页码（归入 E/P 共用入口）,P0,E,add_page_numbers,1,low,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-E-04,pdf.watermark,添加水印（文字/图片、透明度、旋转、平铺）,P0,E,watermark,1,low,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
+E-03,pdf.add_page_numbers,添加页码（归入 E/P 共用入口）,P0,E,add_page_numbers,1,low,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+E-04,pdf.watermark,添加水印（文字/图片、透明度、旋转、平铺）,P0,E,watermark,1,low,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 E-05,,绘制直线/箭头/矩形/椭圆,P1,E,,,,,,,no,,not_started,
 E-06,,自由手绘 / 画笔,P1,E,,,,,,,no,,not_started,
 E-07,,添加超链接（内部页跳转 / 外部 URI）,P1,E,,,,,,,no,,not_started,
@@ -97,18 +97,18 @@ C-01,,PDF → Word (DOCX) 版式优先,P1,C,,,,,,,no,,not_started,
 C-02,,PDF → Word 内容优先,P1,C,,,,,,,no,,not_started,
 C-03,,PDF → Excel (XLSX),P1,C,,,,,,,no,,not_started,
 C-04,,PDF → PowerPoint (PPTX),P1,C,,,,,,,no,,not_started,
-C-05,pdf.extract_text,PDF → 纯文本 TXT,P0,C,extract_text,1,low,pypdf,balanced,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
+C-05,pdf.extract_text,PDF → 纯文本 TXT,P0,C,extract_text,1,low,pypdf,balanced,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 C-06,,PDF → Markdown,P1,C,,,,,,,no,,not_started,
 C-07,,PDF → HTML,P1,C,,,,,,,no,,not_started,
-C-08,pdf.to_images,PDF → JPG / PNG / WebP（逐页）,P0,C,to_images,1,medium,pypdfium2|qt,not_applicable,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-C-09,,PDF → TIFF / BMP,P1,C,,,,,,,no,,not_started,
+C-08,pdf.to_images,PDF → JPG / PNG / WebP（逐页）,P0,C,to_images,1,medium,pypdfium2|qt,not_applicable,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+C-09,pdf.to_tiff,PDF → TIFF / BMP,P1,C,to_tiff,1,medium,pypdfium2|qt,not_applicable,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 C-10,,PDF → SVG / EPS / PS,P2,C,,,,,,,no,,not_started,
 C-11,,PDF → CSV / JSON（结构化提取）,P1,C,,,,,,,no,,not_started,
 C-12,,PDF → PDF/A（1b/2b/3b 归档）,P2,C,,,,,,,no,,not_started,
 C-13,,PDF → PDF/X（印前）,P2,C,,,,,,,no,,not_started,
 C-14,,PDF → EPUB / RTF,P2,C,,,,,,,no,,not_started,
-C-15,,提取全部内嵌图片 → ZIP,P1,C,,,,,,,no,,not_started,
-C-16,,提取内嵌字体/附件,P2,C,,,,,,,no,,not_started,
+C-15,pdf.extract_images,提取全部内嵌图片 → ZIP,P1,C,extract_images,1,low,pypdf|pypdfium2,not_applicable,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+C-16,pdf.extract_attachments,提取内嵌字体/附件,P2,C,extract_attachments,1,low,pypdf|pypdfium2,not_applicable,write_output_root,no,synthetic-6p-001,partial,pdf.extract_attachments 已支持导出内嵌附件（ZIP），内嵌字体文件导出待后续补充（字体清单见 M-04 / pdf.list_fonts）
 C-17,,按页/按书签分章导出,P1,C,,,,,,,no,,not_started,
 C-18,,导出为可搜索 PDF（OCR 副本）,P1,C,,,,,,,no,,not_started,
 C-19,,导出为无障碍音频/DAISY,P2,C,,,,,,,no,,not_started,
@@ -116,8 +116,8 @@ C-20,,转换任务质量评分与人工复核提示,P1,C,,,,,,,no,,not_started,
 I-01,,Word (DOC/DOCX) → PDF,P0,I,,,,,,,yes,,not_started,
 I-02,,Excel (XLS/XLSX) → PDF,P0,I,,,,,,,yes,,not_started,
 I-03,,PowerPoint (PPT/PPTX) → PDF,P0,I,,,,,,,yes,,not_started,
-I-04,pdf.from_images,图片 (JPG/PNG/WebP/BMP) → PDF,P0,I,from_images,1,low,pypdf|pypdfium2,not_applicable,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-I-05,,TIFF 多页 → PDF,P1,I,,,,,,,no,,not_started,
+I-04,pdf.from_images,图片 (JPG/PNG/WebP/BMP) → PDF,P0,I,from_images,1,low,pypdf|pypdfium2,not_applicable,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+I-05,pdf.from_images,TIFF 多页 → PDF,P1,I,from_images,1,low,pypdf|pypdfium2,not_applicable,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 I-06,,SVG / EPS / PS → PDF,P1,I,,,,,,,no,,not_started,
 I-07,,HTML / URL → PDF,P1,I,,,,,,,no,,not_started,
 I-08,,Markdown / LaTeX → PDF,P1,I,,,,,,,no,,not_started,
@@ -149,14 +149,14 @@ O-15,,OCR 置信度统计与低置信标记,P2,O,,,,,,,no,,not_started,
 O-16,,OCR 模型本地管理与下载,P1,O,,,,,,,no,,not_started,
 O-17,,手写体识别（可选增强）,P2,O,,,,,,,no,,not_started,
 O-18,,扫描件批量 OCR 队列,P1,O,,,,,,,no,,not_started,
-Z-01,pdf.compress_lossy,有损压缩（图片降采样/重编码）,P0,Z,compress_lossy,1,low,pypdf|pypdfium2,best_effort,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-Z-02,pdf.compress_lossless,无损压缩（对象流/重复对象清理）,P0,Z,compress_lossless,1,low,pypdf|pypdfium2,guaranteed,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
+Z-01,pdf.compress_lossy,有损压缩（图片降采样/重编码）,P0,Z,compress_lossy,1,low,pypdf|pypdfium2,best_effort,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+Z-02,pdf.compress_lossless,无损压缩（对象流/重复对象清理）,P0,Z,compress_lossless,1,low,pypdf|pypdfium2,guaranteed,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 Z-03,,图片压缩（JPEG / JPEG2000 / Flate）,P1,Z,,,,,,,no,,not_started,
 Z-04,,字体子集化,P1,Z,,,,,,,no,,not_started,
 Z-05,,移除未使用资源与悬空对象,P1,Z,,,,,,,no,,not_started,
 Z-06,,线性化（Fast Web View）,P1,Z,,,,,,,no,,not_started,
 Z-07,,透明层展平（降低渲染开销）,P1,Z,,,,,,,no,,not_started,
-Z-08,,压缩预设（邮件/网页/打印/归档）,P1,Z,,,,,,,no,,not_started,
+Z-08,pdf.compress_preset,压缩预设（邮件/网页/打印/归档）,P1,Z,compress_preset,1,low,pypdf|pypdfium2,best_effort,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 Z-09,,压缩前后体积与质量对比报告,P1,Z,,,,,,,no,,not_started,
 Z-10,,批量压缩与阈值控制（仅压缩超过 N MB）,P1,Z,,,,,,,no,,not_started,
 Z-11,,增量保存清理（去除修订历史）,P2,Z,,,,,,,no,,not_started,
@@ -165,14 +165,14 @@ Z-13,,对象流（Object Streams）与交叉流优化,P2,Z,,,,,,,no,,not_started
 Z-14,,图片重复去重（相同哈希复用）,P2,Z,,,,,,,no,,not_started,
 Z-15,,预设效果评估（抽样渲染对比）,P2,Z,,,,,,,no,,not_started,
 Z-16,,压缩失败自动回退原文件,P1,Z,,,,,,,no,,not_started,
-S-01,pdf.encrypt,添加打开密码（AES-256）,P0,S,encrypt,1,high,pypdf|pypdfium2,guaranteed,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-S-02,pdf.encrypt,设置权限（打印/复制/修改/注释/表单/提取/无障碍）,P0,S,encrypt,1,high,pypdf|pypdfium2,guaranteed,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-S-03,pdf.decrypt,移除密码（已知密码解密）,P0,S,decrypt,1,high,pypdf|pypdfium2,guaranteed,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
+S-01,pdf.encrypt,添加打开密码（AES-256）,P0,S,encrypt,1,high,pypdf|pypdfium2,guaranteed,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+S-02,pdf.encrypt,设置权限（打印/复制/修改/注释/表单/提取/无障碍）,P0,S,encrypt,1,high,pypdf|pypdfium2,guaranteed,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+S-03,pdf.decrypt,移除密码（已知密码解密）,P0,S,decrypt,1,high,pypdf|pypdfium2,guaranteed,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 S-04,,修改/清除权限密码,P1,S,,,,,,,no,,not_started,
-S-05,pdf.watermark,文字水印 / 图片水印（归入 E-04 共用）,P0,S,watermark,1,low,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
+S-05,pdf.watermark,文字水印 / 图片水印（归入 E-04 共用）,P0,S,watermark,1,low,pypdf|pypdfium2,balanced,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 S-06,,永久涂黑（归入 A-06 共用）,P0,S,,,,,,,yes,,not_started,
-S-07,,Sanitize 清理（JS/嵌入文件/URI/操作/隐藏内容）,P1,S,,,,,,,no,,not_started,
-S-08,,加密方式检测与报告（RC4/AES-128/AES-256）,P1,S,,,,,,,no,,not_started,
+S-07,pdf.sanitize,Sanitize 清理（JS/嵌入文件/URI/操作/隐藏内容）,P1,S,sanitize,1,low,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+S-08,,加密方式检测与报告（RC4/AES-128/AES-256）,P1,S,,,,,,,no,,partial,pdf.structure_report 已输出加密算法（AES-256/RC4 等）与权限位；独立加密检测工具待补
 S-09,,绘制/图片/文字签名（视觉签名，归入 A-11）,P0,S,,,,,,,yes,,not_started,
 S-10,,证书数字签名（PAdES B-B / B-T / B-LT / B-LTA）,P1,S,,,,,,,no,,not_started,
 S-11,,PKCS#11 / USB Key 硬件签名,P2,S,,,,,,,no,,not_started,
@@ -183,9 +183,9 @@ S-15,,移除数字签名（使文件可编辑）,P1,S,,,,,,,no,,not_started,
 S-16,,表单锁定 / 解锁（归入 F-12）,P1,S,,,,,,,no,,not_started,
 S-17,,加密策略预设（标准/高安全/仅权限）,P2,S,,,,,,,no,,not_started,
 S-18,,批量加密 / 批量解密,P1,S,,,,,,,no,,not_started,
-S-19,pdf.scan_sensitive,敏感信息扫描（关键词/正则/元数据）,P2,S,scan_sensitive,1,low,pypdf,not_applicable,write_output_root,no,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
-S-20,,清理 XMP / 文档信息 / 修订记录,P1,S,,,,,,,no,,not_started,
-S-21,,文件哈希（SHA-256）与完整性校验,P1,S,,,,,,,no,,not_started,
+S-19,pdf.scan_sensitive,敏感信息扫描（关键词/正则/元数据）,P2,S,scan_sensitive,1,low,pypdf,not_applicable,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+S-20,pdf.sanitize,清理 XMP / 文档信息 / 修订记录,P1,S,sanitize,1,low,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+S-21,pdf.hash,文件哈希（SHA-256）与完整性校验,P1,S,hash,1,low,pypdf,not_applicable,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 S-22,,安全审计日志（谁在何时执行了什么操作）,P2,S,,,,,,,no,,not_started,
 F-01,pdf.fill_form,填写 AcroForm 文本域,P0,F,fill_form,1,low,pypdf|pypdfium2,best_effort,write_output_root,yes,synthetic-6p-001,partial,中文与多行字段值已验证，中文外观渲染待视觉回归
 F-02,pdf.fill_form,填写复选框 / 单选按钮 / 下拉 / 列表框,P0,F,fill_form,1,low,pypdf|pypdfium2,best_effort,write_output_root,yes,synthetic-6p-001,partial,复选框与下拉已验证，单选按钮组待补回归
@@ -195,7 +195,7 @@ F-05,,表单编辑器：新增文本/复选/单选/下拉/签名域,P1,F,,,,,,,n
 F-06,,表单字段属性编辑（名称/默认值/提示/格式/只读/必填）,P1,F,,,,,,,no,,not_started,
 F-07,,表单数据导出（FDF / XFDF / JSON / XML / CSV）,P1,F,,,,,,,no,,not_started,
 F-08,,表单数据导入回填,P1,F,,,,,,,no,,not_started,
-F-09,pdf.flatten_form,表单扁平化（Flatten）,P0,F,flatten_form,1,medium,pypdf|pypdfium2,best_effort,write_output_root,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
+F-09,pdf.flatten_form,表单扁平化（Flatten）,P0,F,flatten_form,1,medium,pypdf|pypdfium2,best_effort,write_output_root,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 F-10,,表单锁定 / 解锁字段,P1,F,,,,,,,no,,not_started,
 F-11,,表单数据校验（正则/数值范围/必填）,P2,F,,,,,,,no,,not_started,
 F-12,,XFA 表单检测与处理提示,P2,F,,,,,,,no,,not_started,
@@ -203,25 +203,25 @@ F-13,,表单字段自动排列/对齐,P2,F,,,,,,,no,,not_started,
 F-14,,批量套打（数据源 → 多份填好表单的 PDF）,P1,F,,,,,,,no,,not_started,
 F-15,,计算字段与格式化（日期/数字/求和）,P2,F,,,,,,,no,,not_started,
 F-16,,表单模板库管理与复用,P2,F,,,,,,,no,,not_started,
-M-01,pdf.inspect,查看文档信息（标题/作者/主题/关键词/创建修改日期/生成器）,P0,M,inspect,1,low,pypdf|pypdfium2,strict,read_only,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
+M-01,pdf.inspect,查看文档信息（标题/作者/主题/关键词/创建修改日期/生成器）,P0,M,inspect,1,low,pypdf|pypdfium2,strict,read_only,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 M-02,pdf.set_metadata,编辑文档信息（XMP 与 Info 字典）,P1,M,set_metadata,1,low,pypdf|pypdfium2,best_effort,write_output_root,no,synthetic-6p-001,partial,Info 字典读写与清空已落地，XMP 属性编辑待 pikepdf 适配器
-M-03,,全量结构报告（版本/字体/页面尺寸/权限/加密/对象数/附件）,P1,M,,,,,,,no,,not_started,
-M-04,,字体清单与嵌入状态,P1,M,,,,,,,no,,not_started,
+M-03,pdf.structure_report,全量结构报告（版本/字体/页面尺寸/权限/加密/对象数/附件）,P1,M,structure_report,1,low,pypdf,not_applicable,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+M-04,pdf.list_fonts,字体清单与嵌入状态,P1,M,list_fonts,1,low,pypdf,not_applicable,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 M-05,,书签/目录查看与跳转（复用 V-04）,P0,M,,,,,,,yes,,not_started,
 M-06,,书签编辑（新增/重命名/嵌套/排序/删除/设置目标）,P1,M,,,,,,,no,,not_started,
 M-07,,从文档标题/大纲自动生成书签,P2,M,,,,,,,no,,not_started,
 M-08,,链接清单（查看/编辑/删除全部内外部链接）,P1,M,,,,,,,no,,not_started,
 M-09,,命名目标（Named Destinations）管理,P2,M,,,,,,,no,,not_started,
-M-10,,附件管理（添加/提取/重命名/删除内嵌文件）,P1,M,,,,,,,no,,not_started,
+M-10,pdf.add_attachments,附件管理（添加/提取/重命名/删除内嵌文件）,P1,M,add_attachments,1,low,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,partial,pdf.add_attachments / pdf.extract_attachments 已落地（添加、提取、往返保留），重命名与删除待后续补充
 M-11,,创建 PDF 包 / Portfolio（多文件打包）,P2,M,,,,,,,no,,not_started,
 M-12,,检查/设置文档语言（`/Lang`）,P2,M,,,,,,,no,,not_started,
 M-13,,页面标签（Page Labels）设置（复用 P-27）,P2,M,,,,,,,no,,not_started,
 M-14,,自动按文件名/标题重命名文件,P1,M,,,,,,,no,,not_started,
 M-15,,导出结构清单（页/书签/注释/表单/字体 JSON）,P2,M,,,,,,,no,,not_started,
-M-16,,清理元数据 / 去痕（复用 S-20）,P1,M,,,,,,,no,,not_started,
-M-17,,文档缩略图与封面预览生成,P1,M,,,,,,,no,,not_started,
+M-16,pdf.sanitize,清理元数据 / 去痕（复用 S-20）,P1,M,sanitize,1,low,pypdf|pypdfium2,balanced,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
+M-17,pdf.cover_image,文档缩略图与封面预览生成,P1,M,cover_image,1,low,pypdfium2|qt,not_applicable,write_output_root,no,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 M-18,,批量读取/写入自定义 XMP 属性,P2,M,,,,,,,no,,not_started,
-Q-01,pdf.validate_structure,打开前 PDF 语法/结构校验,P0,Q,validate_structure,1,low,pypdf|pypdfium2,strict,read_only,yes,synthetic-6p-001,accepted,34 Operations / 37 Tools / 1 pypdf Adapter
+Q-01,pdf.validate_structure,打开前 PDF 语法/结构校验,P0,Q,validate_structure,1,low,pypdf|pypdfium2,strict,read_only,yes,synthetic-6p-001,accepted,47 Operations / 50 Tools / 1 pypdf Adapter
 Q-02,,损坏 PDF 修复与数据恢复,P1,Q,,,,,,,no,,not_started,
 Q-03,,PDF/A-1/2/3 合规验证,P2,Q,,,,,,,no,,not_started,
 Q-04,,PDF/X 印前预检（Preflight）,P2,Q,,,,,,,no,,not_started,
@@ -229,7 +229,7 @@ Q-05,,PDF/UA-1/2 无障碍检查,P2,Q,,,,,,,no,,not_started,
 Q-06,,Tagged PDF 结构树查看,P2,Q,,,,,,,no,,not_started,
 Q-07,,字体缺失/未嵌入检查,P1,Q,,,,,,,no,,not_started,
 Q-08,,图像分辨率与色彩空间检查（CMYK/RGB）,P2,Q,,,,,,,no,,not_started,
-Q-09,,加密与权限合规检查,P1,Q,,,,,,,no,,not_started,
+Q-09,,加密与权限合规检查,P1,Q,,,,,,,no,,partial,pdf.structure_report 已输出权限矩阵；独立合规检查规则待补
 Q-10,,数字签名完整性校验（复用 S-13）,P1,Q,,,,,,,no,,not_started,
 Q-11,,线性化检查,P2,Q,,,,,,,no,,not_started,
 Q-12,,大文件/多页完整性批量巡检,P2,Q,,,,,,,no,,not_started,

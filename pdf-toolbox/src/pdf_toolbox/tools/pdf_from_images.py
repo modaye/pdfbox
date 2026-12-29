@@ -48,7 +48,7 @@ TOOL = ToolDefinition(
     version="1.0.0",
     schema_version=1,
     title="图片转 PDF",
-    description="把多张图片按顺序合并为一个 PDF，支持 A4/A3/A5/Letter/自动页面、边距与适配方式。",
+    description="把多张图片按顺序合并为一个 PDF，多页 TIFF 逐帧展开为多页；支持 A4/A3/A5/Letter/自动页面、边距与适配方式。",
     params_model=FromImagesParams,
     ui_schema={
         "type": "VerticalLayout",
@@ -67,5 +67,5 @@ TOOL = ToolDefinition(
     source_paths=_source_paths,
     build_plan=build_plan,
     tolerates_parse_failure=True,
-    catalog_refs=("I-04",),
+    catalog_refs=("I-04", "I-05"),
 )
