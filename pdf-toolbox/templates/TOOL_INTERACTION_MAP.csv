@@ -30,15 +30,15 @@ P-08,裁剪页面（可视化选区）,P,P0,pdf.crop,page_selection,yes
 P-09,复制/重复页面,P,P0,pdf.duplicate_pages,page_selection,yes
 P-10,撤销 / 重做页面操作栈,P,P0,,shell,no
 P-11,自动纠偏旋转（检测页面方向）,P,P1,,page_selection,no
-P-12,按书签层级拆分,P,P1,pdf.split_bookmarks,page_selection,yes
-P-13,按目标文件大小拆分,P,P1,pdf.split_size,page_selection,yes
-P-14,按固定页数拆分,P,P1,pdf.split_fixed,page_selection,yes
-P-15,按奇偶页拆分,P,P1,pdf.split_odd_even,page_selection,yes
+P-12,按书签层级拆分,P,P1,pdf.split_bookmarks,simple_form,yes
+P-13,按目标文件大小拆分,P,P1,pdf.split_size,simple_form,yes
+P-14,按固定页数拆分,P,P1,pdf.split_fixed,simple_form,yes
+P-15,按奇偶页拆分,P,P1,pdf.split_odd_even,simple_form,yes
 P-16,按指定区域文本变化拆分,P,P1,,page_selection,no
-P-17,交错混排（双面扫描交替页）,P,P1,pdf.interleave,multi_file_queue,yes
+P-17,交错混排（双面扫描交替页）,P,P1,pdf.interleave,simple_form,yes
 P-18,调整页面尺寸 / 内容缩放,P,P1,pdf.resize,page_selection,yes
 P-19,N-up 多页拼版（2/4/6/8/9 页每纸）,P,P1,pdf.nup,page_selection,yes
-P-20,小册子装订排版（Booklet Imposition）,P,P1,pdf.booklet,page_selection,yes
+P-20,小册子装订排版（Booklet Imposition）,P,P1,pdf.booklet,simple_form,yes
 P-21,多页拼接为单张长页,P,P1,,simple_form,no
 P-22,添加页码（位置/格式/起始值/跳过首页）,P,P1,pdf.add_page_numbers,simple_form,yes
 P-23,添加 Bates 编号（法律编号）,P,P1,pdf.bates,simple_form,yes
@@ -116,7 +116,7 @@ C-20,转换任务质量评分与人工复核提示,C,P1,,conversion,no
 I-01,Word (DOC/DOCX) → PDF,I,P0,,conversion,no
 I-02,Excel (XLS/XLSX) → PDF,I,P0,,conversion,no
 I-03,PowerPoint (PPT/PPTX) → PDF,I,P0,,conversion,no
-I-04,图片 (JPG/PNG/WebP/BMP) → PDF,I,P0,pdf.from_images,conversion,yes
+I-04,图片 (JPG/PNG/WebP/BMP) → PDF,I,P0,pdf.from_images,image_queue,yes
 I-05,TIFF 多页 → PDF,I,P1,,conversion,no
 I-06,SVG / EPS / PS → PDF,I,P1,,conversion,no
 I-07,HTML / URL → PDF,I,P1,,conversion,no

@@ -76,6 +76,13 @@ class AppContext(QObject):
     def _on_artifact_produced(self, path: str) -> None:
         self.openFileRequested.emit(path)
 
+    @Slot(str, result=str)
+    def localFileUrl(self, path: str) -> str:
+        """Convert a local filesystem path to a correctly escaped file URL for QML."""
+        if not path:
+            return ""
+        return QUrl.fromLocalFile(str(Path(path).expanduser().resolve())).toString()
+
     @Slot("QUrl", result=str)
     def urlToLocal(self, url) -> str:
         if isinstance(url, QUrl):
@@ -85,6 +92,14 @@ class AppContext(QObject):
     @Slot(str, result=bool)
     def openPdf(self, path: str) -> bool:
         return self._pdf.openDocument(path)
+
+    @Slot(str, result=bool)
+    def openDocument(self, path: str) -> bool:
+        """Open a document and navigate the desktop shell to the reader."""
+        opened = self._pdf.openDocument(path)
+        if opened:
+            self.setView("document")
+        return opened
 
     @Slot(str)
     def selectTool(self, tool_id: str) -> None:

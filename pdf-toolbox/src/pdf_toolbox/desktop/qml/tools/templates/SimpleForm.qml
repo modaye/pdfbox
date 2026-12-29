@@ -13,6 +13,7 @@ Rectangle {
 
     property string pendingPath: ""
     property bool pendingDirectory: false
+    property var excludedPaths: []
 
     ColumnLayout {
         anchors.fill: parent
@@ -40,6 +41,10 @@ Rectangle {
                 property var fieldChoices: model.choices ? String(model.choices).split("|") : []
                 property var fieldValue: model.value
                 property bool fieldRequired: model.required
+                property bool fieldVisible: root.excludedPaths.indexOf(fieldPath) < 0
+
+                visible: fieldVisible
+                height: fieldVisible ? implicitHeight : 0
 
                 Label {
                     Layout.fillWidth: true
@@ -57,11 +62,14 @@ Rectangle {
                         case "checkbox": return checkboxComp
                         case "combo": return comboComp
                         case "multichoice": return multichoiceComp
+                        case "list": return listComp
                         case "json": return jsonComp
                         case "password": return passwordComp
                         case "file":
                         case "directory": return pickerComp
-                        default: return textComp
+                        case "text":
+                        case "number": return textComp
+                        default: return unsupportedComp
                         }
                     }
                 }
@@ -94,6 +102,17 @@ Rectangle {
                 }
                 IntValidator { id: intVal }
                 DoubleValidator { id: doubleVal }
+
+                Component {
+                    id: unsupportedComp
+                    Label {
+                        width: parent.width
+                        text: "此参数控件暂不支持，请联系开发者完善交互定义。"
+                        color: Theme.danger
+                        font.pixelSize: Theme.fontXs
+                        wrapMode: Text.WordWrap
+                    }
+                }
 
                 Component {
                     id: passwordComp
@@ -141,6 +160,22 @@ Rectangle {
                 }
 
                 Component {
+                    id: listComp
+                    TextField {
+                        width: parent.width
+                        implicitHeight: 38
+                        topPadding: 6
+                        bottomPadding: 6
+                        leftPadding: 12
+                        rightPadding: 12
+                        font.pixelSize: Theme.fontSm
+                        placeholderText: "多个值请用英文逗号分隔"
+                        text: fieldValue ? String(fieldValue) : ""
+                        onTextEdited: app.form.setField(fieldPath, text)
+                    }
+                }
+
+                Component {
                     id: jsonComp
                     TextArea {
                         width: parent.width
@@ -150,7 +185,7 @@ Rectangle {
                         leftPadding: 12
                         rightPadding: 12
                         font.pixelSize: Theme.fontSm
-                        text: fieldValue ? String(fieldValue) : "{}"
+                        text: fieldValue ? String(fieldValue) : (fieldType === "array" ? "[]" : "{}")
                         selectByMouse: true
                         onTextEdited: app.form.setField(fieldPath, text)
                     }
@@ -235,7 +270,7 @@ Rectangle {
 
             Label {
                 Layout.fillWidth: true
-                text: app.form.toolId || "未选择工具"
+                text: "将生成新文件，源 PDF 保持不变"
                 font.pixelSize: Theme.fontXs
                 color: Theme.textMuted
                 elide: Text.ElideRight
@@ -252,7 +287,7 @@ Rectangle {
                 text: "运行工具"
                 highlighted: true
                 implicitHeight: 38
-                enabled: app.form.toolId.length > 0
+                enabled: app.form.toolId.length > 0 && app.form.validationError.length === 0
                 onClicked: {
                     var params = app.form.paramsJson()
                     var id = app.runTool(app.form.toolId, params)
@@ -269,7 +304,12 @@ Rectangle {
         nameFilters: ["PDF 文件 (*.pdf)", "所有文件 (*)"]
         onAccepted: {
             var local = app.urlToLocal(selectedFile)
-            if (root.pendingPath && local) app.form.setField(root.pendingPath, local)
+            if (root.pendingPath && local) {
+                app.form.setField(root.pendingPath, local)
+                if (root.pendingPath === "source.path"
+                    || root.pendingPath === "first.path"
+                    || root.pendingPath === "second.path") app.openPdf(local)
+            }
         }
     }
 

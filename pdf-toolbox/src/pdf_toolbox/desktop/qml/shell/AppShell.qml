@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Material
 import QtQuick.Controls
 import QtQuick.Layouts
 import Toolbox.UI 1.0
@@ -26,12 +25,10 @@ Rectangle {
     }
 
     function openDocument(path) {
-        if (!path) {
-            return
-        }
+        if (!path) return
         if (app.openPdf(path)) {
             app.setView("document")
-            root.statusText = "已打开: " + path
+            root.statusText = "已打开文档"
         } else {
             root.statusText = app.pdf.errorString.length > 0 ? app.pdf.errorString : "无法打开文件"
         }
@@ -40,7 +37,47 @@ Rectangle {
     function openTool(toolId) {
         app.selectTool(toolId)
         app.setView("tools")
-        root.statusText = "已选择工具: " + toolId
+        root.statusText = "已选择操作"
+    }
+
+    function appendMergeFiles(urls) {
+        var items = []
+        try {
+            var raw = app.form.fieldValue("inputs")
+            items = raw ? JSON.parse(raw) : []
+            if (!Array.isArray(items)) items = []
+        } catch (e) {
+            items = []
+        }
+
+        for (var i = 0; i < urls.length; i++) {
+            var path = app.urlToLocal(urls[i])
+            if (!path || !/\.pdf$/i.test(path)) continue
+            var exists = false
+            for (var j = 0; j < items.length; j++) {
+                if (items[j].source && items[j].source.path === path) exists = true
+            }
+            if (!exists) items.push({"source": {"path": path}})
+        }
+        app.form.setField("inputs", JSON.stringify(items))
+    }
+
+    function appendImageFiles(urls) {
+        var items = []
+        try {
+            var raw = app.form.fieldValue("images")
+            items = raw ? JSON.parse(raw) : []
+            if (!Array.isArray(items)) items = []
+        } catch (e) {
+            items = []
+        }
+
+        for (var i = 0; i < urls.length; i++) {
+            var path = app.urlToLocal(urls[i])
+            if (!path || !/\\.(png|jpe?g|webp|bmp)$/i.test(path)) continue
+            if (items.indexOf(path) < 0) items.push(path)
+        }
+        app.form.setField("images", JSON.stringify(items))
     }
 
     ColumnLayout {
@@ -65,7 +102,7 @@ Rectangle {
 
             NavigationRail {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 72
+                Layout.preferredWidth: 68
                 currentView: root.currentView
                 runningCount: app.tasks.runningCount
                 onNavigate: function(view) { root.navigate(view) }
@@ -83,28 +120,27 @@ Rectangle {
                     onOpenAllTasksRequested: root.navigate("tasks")
                 }
 
-                ReaderView {
-                    id: reader
-                }
+                ReaderView { }
 
                 Rectangle {
                     color: Theme.bg
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.margins: Theme.spaceLg
-                        spacing: Theme.spaceLg
+                        anchors.margins: Theme.spaceMd
+                        spacing: Theme.spaceMd
 
                         ToolLibrary {
                             Layout.fillHeight: true
-                            Layout.preferredWidth: 320
-                            Layout.minimumWidth: 280
-                            Layout.maximumWidth: 380
+                            Layout.preferredWidth: 304
+                            Layout.minimumWidth: 260
+                            Layout.maximumWidth: 344
                         }
 
                         OperationWorkspace {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                            Layout.minimumWidth: 360
                         }
                     }
                 }
@@ -113,9 +149,7 @@ Rectangle {
                     onGoToolsRequested: root.navigate("tools")
                 }
 
-                TaskCenterView {
-                    id: taskCenterView
-                }
+                TaskCenterView { }
             }
         }
 
@@ -138,9 +172,9 @@ Rectangle {
                 spacing: Theme.spaceSm
 
                 Rectangle {
-                    width: 7
-                    height: 7
-                    radius: 4
+                    width: 6
+                    height: 6
+                    radius: 3
                     color: app.pdf.errorString.length > 0 ? Theme.danger : Theme.success
                 }
                 Label {
@@ -158,7 +192,7 @@ Rectangle {
                     color: Theme.textMuted
                 }
                 Label {
-                    text: "本地离线"
+                    text: "离线可用"
                     font.pixelSize: Theme.fontXs
                     color: Theme.textMuted
                 }
@@ -176,11 +210,14 @@ Rectangle {
     DropArea {
         anchors.fill: parent
         onDropped: {
-            if (drop.hasUrls && drop.urls.length > 0) {
+            if (!drop.hasUrls || drop.urls.length === 0) return
+            if (root.currentView === "tools" && app.form.toolId === "pdf.merge") {
+                root.appendMergeFiles(drop.urls)
+            } else if (root.currentView === "tools" && app.form.toolId === "pdf.from_images") {
+                root.appendImageFiles(drop.urls)
+            } else {
                 var local = app.urlToLocal(drop.urls[0])
-                if (local) {
-                    root.openDocument(local)
-                }
+                if (local) root.openDocument(local)
             }
         }
     }

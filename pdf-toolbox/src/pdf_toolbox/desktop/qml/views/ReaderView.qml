@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Material
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Pdf
@@ -9,6 +8,8 @@ import "../components"
 Rectangle {
     id: root
     color: Theme.canvas
+
+    property bool thumbnailsVisible: true
     property bool sidePanelVisible: false
     property string sideTab: "search"
 
@@ -16,8 +17,7 @@ Rectangle {
         id: pdfDoc
         source: app.pdf.documentUrl
         onStatusChanged: {
-            var err = status === PdfDocument.Ready ? ""
-                      : "无法打开 PDF（status=" + status + "）"
+            var err = status === PdfDocument.Error ? "无法读取此 PDF 文件" : ""
             app.pdf.setNativeStatus(status, pageCount, title || "", author || "", err)
         }
         onPageCountChanged: app.pdf.setNativeStatus(status, pageCount, title || "", author || "", "")
@@ -32,10 +32,9 @@ Rectangle {
         anchors.fill: parent
         spacing: 0
 
-        // ---- Reader toolbar ----
         Rectangle {
             Layout.fillWidth: true
-            height: 48
+            Layout.preferredHeight: 52
             color: Theme.surface
 
             Rectangle {
@@ -48,8 +47,18 @@ Rectangle {
             RowLayout {
                 anchors.fill: parent
                 anchors.leftMargin: Theme.spaceMd
-                anchors.rightMargin: Theme.spaceSm
+                anchors.rightMargin: Theme.spaceMd
                 spacing: Theme.spaceXs
+
+                ToolButton {
+                    text: "☷"
+                    checkable: true
+                    checked: root.thumbnailsVisible
+                    highlighted: checked
+                    ToolTip.visible: hovered
+                    ToolTip.text: "显示或隐藏页面导航"
+                    onClicked: root.thumbnailsVisible = !root.thumbnailsVisible
+                }
 
                 Label {
                     Layout.fillWidth: true
@@ -57,56 +66,145 @@ Rectangle {
                     font.pixelSize: Theme.fontMd
                     font.weight: Font.DemiBold
                     color: Theme.text
-                    elide: Text.ElideRight
+                    elide: Text.ElideMiddle
                 }
 
                 ToolButton {
                     text: "‹"
-                    font.pixelSize: 20
-                    implicitWidth: 30
-                    implicitHeight: 30
-                    enabled: app.pdf.currentPage > 0
+                    enabled: app.pdf.pageCount > 0 && app.pdf.currentPage > 0
                     onClicked: pdfView.goToPage(app.pdf.currentPage - 1)
                 }
+
                 Label {
-                    Layout.preferredWidth: 48
-                    horizontalAlignment: Text.AlignHCenter
-                    text: (app.pdf.pageCount ? app.pdf.currentPage + 1 : 0) + " / " + app.pdf.pageCount
+                    text: (app.pdf.pageCount > 0 ? app.pdf.currentPage + 1 : 0) + " / " + app.pdf.pageCount
                     font.pixelSize: Theme.fontSm
                     color: Theme.textSecondary
                 }
+
                 ToolButton {
                     text: "›"
-                    font.pixelSize: 20
-                    implicitWidth: 30
-                    implicitHeight: 30
-                    enabled: app.pdf.currentPage < app.pdf.pageCount - 1
+                    enabled: app.pdf.pageCount > 0 && app.pdf.currentPage < app.pdf.pageCount - 1
                     onClicked: pdfView.goToPage(app.pdf.currentPage + 1)
                 }
+
                 ComboBox {
                     id: zoomBox
                     Layout.preferredWidth: 88
+                    implicitHeight: 34
                     font.pixelSize: Theme.fontXs
-                    model: ["50%", "75%", "100%", "125%", "150%"]
+                    model: ["50%", "75%", "100%", "125%", "150%", "200%"]
                     currentIndex: 2
                     onActivated: pdfView.renderScale = parseInt(model[index], 10) / 100
                 }
+
                 ToolButton {
-                    text: "搜索"
+                    text: "查找与书签"
                     checkable: true
                     checked: root.sidePanelVisible
                     highlighted: checked
-                    font.pixelSize: Theme.fontSm
                     onClicked: root.sidePanelVisible = !root.sidePanelVisible
                 }
             }
         }
 
-        // ---- Canvas + side panel ----
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 0
+
+            Rectangle {
+                visible: root.thumbnailsVisible
+                Layout.preferredWidth: 164
+                Layout.minimumWidth: 148
+                Layout.maximumWidth: 188
+                Layout.fillHeight: true
+                color: Theme.surface
+
+                Rectangle {
+                    anchors.right: parent.right
+                    width: 1
+                    height: parent.height
+                    color: Theme.border
+                }
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: Theme.spaceSm
+                    spacing: Theme.spaceSm
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Label {
+                            text: "页面"
+                            font.pixelSize: Theme.fontSm
+                            font.weight: Font.DemiBold
+                            color: Theme.text
+                        }
+                        Item { Layout.fillWidth: true }
+                        Label {
+                            text: app.pdf.pageCount
+                            font.pixelSize: Theme.fontXs
+                            color: Theme.textMuted
+                        }
+                    }
+
+                    ListView {
+                        id: thumbs
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        spacing: Theme.spaceSm
+                        model: pdfDoc.status === PdfDocument.Ready ? pdfDoc.pageCount : 0
+                        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+                        delegate: Rectangle {
+                            width: ListView.view.width - Theme.spaceSm
+                            height: 148
+                            radius: Theme.radiusMd
+                            color: app.pdf.currentPage === index ? Theme.accentSoft : Theme.surfaceAlt
+                            border.width: app.pdf.currentPage === index ? 2 : 1
+                            border.color: app.pdf.currentPage === index ? Theme.accent : Theme.border
+
+                            PdfPageImage {
+                                anchors.top: parent.top
+                                anchors.topMargin: 7
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                document: pdfDoc
+                                currentFrame: index
+                                asynchronous: true
+                                fillMode: Image.PreserveAspectFit
+                                width: 94
+                                height: 112
+                                sourceSize.width: 188
+                                sourceSize.height: 224
+                            }
+
+                            Label {
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 5
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: "第 " + (index + 1) + " 页"
+                                font.pixelSize: Theme.fontXs
+                                color: app.pdf.currentPage === index ? Theme.accent : Theme.textMuted
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: pdfView.goToPage(index)
+                            }
+                        }
+
+                        EmptyState {
+                            anchors.centerIn: parent
+                            visible: pdfDoc.status !== PdfDocument.Ready
+                            glyph: "PDF"
+                            title: "暂无页面"
+                            hint: "打开文档后显示页面缩略图"
+                        }
+                    }
+                }
+            }
 
             Rectangle {
                 Layout.fillWidth: true
@@ -116,36 +214,35 @@ Rectangle {
                 PdfMultiPageView {
                     id: pdfView
                     anchors.fill: parent
+                    anchors.margins: Theme.spaceMd
                     document: pdfDoc
                     renderScale: 1.0
                     visible: pdfDoc.status === PdfDocument.Ready
-                    onCurrentPageChanged: app.pdf.currentPage = currentPage
+                    onCurrentPageChanged: {
+                        app.pdf.currentPage = currentPage
+                        Qt.callLater(function() {
+                            if (root.thumbnailsVisible)
+                                thumbs.positionViewAtIndex(currentPage, ListView.Contain)
+                        })
+                    }
                 }
 
-                ColumnLayout {
+                EmptyState {
                     anchors.centerIn: parent
                     visible: pdfDoc.status !== PdfDocument.Ready
-                    spacing: Theme.spaceSm
-
-                    EmptyState {
-                        Layout.alignment: Qt.AlignHCenter
-                        glyph: "文"
-                        title: "还没有打开文档"
-                        hint: "把 PDF 拖到窗口任意位置，或点击右上角「打开 PDF」"
-                    }
-                    Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        visible: app.pdf.errorString.length > 0
-                        text: app.pdf.errorString
-                        font.pixelSize: Theme.fontXs
-                        color: Theme.danger
-                    }
+                    glyph: "PDF"
+                    title: app.pdf.errorString.length > 0 ? "文档无法打开" : "还没有打开文档"
+                    hint: app.pdf.errorString.length > 0
+                          ? app.pdf.errorString
+                          : "从工作台打开 PDF，或将文件拖入窗口"
                 }
             }
 
             Rectangle {
                 visible: root.sidePanelVisible
-                Layout.preferredWidth: 264
+                Layout.preferredWidth: 292
+                Layout.minimumWidth: 260
+                Layout.maximumWidth: 340
                 Layout.fillHeight: true
                 color: Theme.surface
 
@@ -161,7 +258,6 @@ Rectangle {
                     spacing: 0
 
                     TabBar {
-                        id: sideTabBar
                         Layout.fillWidth: true
                         TabButton { text: "搜索"; onClicked: root.sideTab = "search" }
                         TabButton { text: "书签"; onClicked: root.sideTab = "bookmarks" }
@@ -181,14 +277,12 @@ Rectangle {
                                 SearchField {
                                     id: searchField
                                     Layout.fillWidth: true
-                                    placeholderText: "输入搜索文本后回车"
-                                    font.pixelSize: Theme.fontSm
+                                    placeholderText: "搜索文档内容"
                                     onAccepted: pdfView.searchString = text
                                 }
 
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    spacing: Theme.spaceXs
                                     Label {
                                         Layout.fillWidth: true
                                         text: pdfView.searchModel.count + " 处结果"
@@ -197,15 +291,11 @@ Rectangle {
                                     }
                                     ToolButton {
                                         text: "‹"
-                                        implicitWidth: 28
-                                        implicitHeight: 28
                                         enabled: pdfView.searchModel.count > 0
                                         onClicked: pdfView.searchBack()
                                     }
                                     ToolButton {
                                         text: "›"
-                                        implicitWidth: 28
-                                        implicitHeight: 28
                                         enabled: pdfView.searchModel.count > 0
                                         onClicked: pdfView.searchForward()
                                     }
@@ -219,8 +309,7 @@ Rectangle {
                                     model: pdfView.searchModel
                                     delegate: ItemDelegate {
                                         width: ListView.view.width
-                                        height: 52
-                                        padding: Theme.spaceSm
+                                        height: 56
                                         onClicked: {
                                             pdfView.searchModel.currentResult = index
                                             pdfView.goToPage(model.page)
@@ -235,9 +324,9 @@ Rectangle {
                                             }
                                             Label {
                                                 Layout.fillWidth: true
-                                                text: (model.contextBefore || "") + "【" + searchField.text + "】" + (model.contextAfter || "")
+                                                text: (model.contextBefore || "") + "「" + searchField.text + "」" + (model.contextAfter || "")
                                                 font.pixelSize: Theme.fontXs
-                                                color: Theme.text
+                                                color: Theme.textSecondary
                                                 elide: Text.ElideRight
                                                 maximumLineCount: 1
                                             }
@@ -255,8 +344,7 @@ Rectangle {
                                 model: bookmarkModel
                                 delegate: ItemDelegate {
                                     width: ListView.view.width
-                                    height: 34
-                                    padding: Theme.spaceSm
+                                    height: 38
                                     onClicked: pdfView.goToPage(model.page)
                                     contentItem: Label {
                                         leftPadding: (model.level || 0) * 12
@@ -268,89 +356,13 @@ Rectangle {
                                     }
                                 }
                             }
-                            Label {
+                            EmptyState {
                                 anchors.centerIn: parent
                                 visible: bookmarkModel.count === 0
-                                text: "此文档没有书签"
-                                font.pixelSize: Theme.fontXs
-                                color: Theme.textMuted
+                                glyph: "书"
+                                title: "此文档没有书签"
+                                hint: "文档包含书签时，会显示在这里。"
                             }
-                        }
-                    }
-                }
-            }
-        }
-
-        // ---- Thumbnail strip ----
-        Rectangle {
-            Layout.fillWidth: true
-            height: 128
-            color: Theme.surface
-
-            Rectangle {
-                anchors.top: parent.top
-                width: parent.width
-                height: 1
-                color: Theme.border
-            }
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: Theme.spaceMd
-                anchors.rightMargin: Theme.spaceSm
-                anchors.topMargin: Theme.spaceSm
-                anchors.bottomMargin: Theme.spaceSm
-                spacing: Theme.spaceSm
-
-                Label {
-                    Layout.preferredWidth: 32
-                    Layout.alignment: Qt.AlignTop
-                    Layout.topMargin: Theme.spaceXs
-                    text: "页面"
-                    font.pixelSize: Theme.fontXs
-                    color: Theme.textMuted
-                }
-
-                ListView {
-                    id: thumbs
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    orientation: ListView.Horizontal
-                    clip: true
-                    spacing: Theme.spaceSm
-                    model: pdfDoc.pageCount
-                    delegate: Rectangle {
-                        width: 88
-                        height: 104
-                        radius: Theme.radiusMd
-                        color: app.pdf.currentPage === index ? Theme.accentSoft : Theme.surfaceAlt
-                        border.width: app.pdf.currentPage === index ? 2 : 1
-                        border.color: app.pdf.currentPage === index ? Theme.accent : Theme.border
-
-                        PdfPageImage {
-                            anchors.top: parent.top
-                            anchors.topMargin: 5
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            document: pdfDoc
-                            currentFrame: index
-                            asynchronous: true
-                            fillMode: Image.PreserveAspectFit
-                            width: 72
-                            height: 78
-                            sourceSize.width: 144
-                            sourceSize.height: 0
-                        }
-                        Label {
-                            anchors.bottom: parent.bottom
-                            anchors.bottomMargin: 3
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: index + 1
-                            font.pixelSize: 10
-                            color: app.pdf.currentPage === index ? Theme.accent : Theme.textMuted
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: pdfView.goToPage(index)
                         }
                     }
                 }
