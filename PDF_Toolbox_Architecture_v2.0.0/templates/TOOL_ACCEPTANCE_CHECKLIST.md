@@ -1,0 +1,23 @@
+# Tool Acceptance Checklist
+
+- [ ] 原需求清单编号已映射到稳定 Tool ID。
+- [ ] Tool ID、版本、标题、描述、风险级别已确定。
+- [ ] Pydantic 参数模型为 strict/extra-forbid。
+- [ ] JSON Schema 2020-12 生成并通过 meta-schema 校验。
+- [ ] UI Schema scope、widget 和规则均已验证。
+- [ ] CLI/MCP 可使用相同参数 schema。
+- [ ] build_plan 只产生不可变、可序列化的 ExecutionPlan。
+- [ ] 涉及的 Domain Operations 已存在或完成评审。
+- [ ] 输入文档前置条件、密码、页码和边界行为明确。
+- [ ] 输出 Artifact 类型、命名、目录和冲突策略明确。
+- [ ] Feature Preservation matrix 已填写。
+- [ ] 引擎候选、版本、平台能力和 license 已核实。
+- [ ] 所有输出只写 staging，统一通过 FileTransaction 提交。
+- [ ] 取消/超时/崩溃/失败后临时文件清理行为明确。
+- [ ] retry/resume/idempotency/partial output policy 已声明。
+- [ ] 至少一个正向、负向、边界和真实 corpus 测试。
+- [ ] 输出结构/语义/视觉/安全验证有证据。
+- [ ] 日志脱敏通过，密码和正文不进入普通日志。
+- [ ] GUI/CLI/MCP dry-run 契约一致。
+- [ ] 用户文档、警告、错误码和限制写明。
+- [ ] 工具清单、文档、测试和版本号更新。

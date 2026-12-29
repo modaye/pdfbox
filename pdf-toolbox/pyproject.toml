@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdf-toolbox"
+version = "0.0.1"
+description = "Local-first, offline-capable PDF toolbox"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.10,<3",
+    "pypdf>=5,<7",
+    "pypdfium2>=4.30,<6",
+    "cryptography>=44,<47",
+    "jsonschema>=4.23,<5",
+    "PySide6>=6.8,<7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "pytest-qt>=4,<5"]
+
+[project.scripts]
+pdf-tool = "pdf_toolbox.cli.main:main"
+pdf-toolbox-gui = "pdf_toolbox.desktop.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

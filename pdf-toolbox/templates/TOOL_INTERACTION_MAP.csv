@@ -1,0 +1,295 @@
+﻿catalog_ref,title,domain,priority,stable_tool_id,template,implemented
+V-01,单页/连续/双页/书籍视图切换,V,P0,,document_workspace,no
+V-02,缩放（适应宽度/整页/自定义 25%–400%）,V,P0,,document_workspace,no
+V-03,缩略图侧栏与跳转,V,P0,,document_workspace,no
+V-04,书签/大纲树与跳转,V,P0,,document_workspace,no
+V-05,全文搜索与结果高亮,V,P0,,document_workspace,no
+V-06,文本选择与复制,V,P0,,document_workspace,no
+V-07,内部链接与外部 URI 跳转,V,P0,,document_workspace,no
+V-08,多文档标签页,V,P0,,document_workspace,no
+V-09,拖拽打开文件与文件关联,V,P0,,document_workspace,no
+V-10,页面平移/手型工具与滚轮滚动,V,P0,,document_workspace,no
+V-11,全屏 / 阅读模式,V,P1,,document_workspace,no
+V-12,暗色页面反色显示,V,P1,,document_workspace,no
+V-13,分屏并排比较两个文档,V,P1,,document_workspace,no
+V-14,阅读进度与位置记忆,V,P1,,document_workspace,no
+V-15,最近文件与收藏,V,P1,,document_workspace,no
+V-16,文档属性速览面板,V,P1,,document_workspace,no
+V-17,可自定义快捷键,V,P1,,document_workspace,no
+V-18,演示/幻灯片模式,V,P2,,document_workspace,no
+V-19,SyncTeX 正向/反向搜索,V,P2,,document_workspace,no
+V-20,无障碍读屏与键盘全导航,V,P2,,document_workspace,no
+P-01,合并多个 PDF（含指定页范围）,P,P0,pdf.merge,multi_file_queue,yes
+P-02,按页码/范围拆分,P,P0,pdf.split,page_selection,yes
+P-03,提取指定页为新 PDF,P,P0,pdf.extract,page_selection,yes
+P-04,删除指定页,P,P0,pdf.delete_pages,page_selection,yes
+P-05,插入/导入其他 PDF 的页,P,P0,pdf.insert,page_selection,yes
+P-06,拖拽重排页面,P,P0,,page_selection,no
+P-07,旋转页面（90/180/270，单页或全部）,P,P0,pdf.rotate,page_selection,yes
+P-08,裁剪页面（可视化选区）,P,P0,,visual_editor,no
+P-09,复制/重复页面,P,P0,pdf.duplicate_pages,page_selection,yes
+P-10,撤销 / 重做页面操作栈,P,P0,,shell,no
+P-11,自动纠偏旋转（检测页面方向）,P,P1,,page_selection,no
+P-12,按书签层级拆分,P,P1,,page_selection,no
+P-13,按目标文件大小拆分,P,P1,,page_selection,no
+P-14,按固定页数拆分,P,P1,,page_selection,no
+P-15,按奇偶页拆分,P,P1,,page_selection,no
+P-16,按指定区域文本变化拆分,P,P1,,page_selection,no
+P-17,交错混排（双面扫描交替页）,P,P1,,page_selection,no
+P-18,调整页面尺寸 / 内容缩放,P,P1,,simple_form,no
+P-19,N-up 多页拼版（2/4/6/8/9 页每纸）,P,P1,,simple_form,no
+P-20,小册子装订排版（Booklet Imposition）,P,P1,,simple_form,no
+P-21,多页拼接为单张长页,P,P1,,simple_form,no
+P-22,添加页码（位置/格式/起始值/跳过首页）,P,P1,,visual_editor,no
+P-23,添加 Bates 编号（法律编号）,P,P1,,visual_editor,no
+P-24,添加页眉/页脚（文字/图片/页码变量）,P,P1,,visual_editor,no
+P-25,自动检测并删除空白页,P,P1,,page_selection,no
+P-26,替换页面（用另一 PDF 的页覆盖）,P,P1,,page_selection,no
+P-27,"设置页面标签（Page Labels，如 i,1,2）",P,P2,,simple_form,no
+P-28,页面背景色 / 背景图,P,P2,,visual_editor,no
+P-29,/bookmark 与页面范围批量选择,P,P2,,page_selection,no
+P-30,页面尺寸/旋转一致性检查与规范化,P,P2,,inspection,no
+P-31,按文本/元数据条件筛选页面,P,P2,,page_selection,no
+P-32,页面操作历史快照与文件版本对比,P,P2,,task_center,no
+E-01,添加文字（文本框、字体/字号/颜色/对齐）,E,P0,,visual_editor,no
+E-02,添加图片（PNG/JPG，缩放/旋转/透明度）,E,P0,,visual_editor,no
+E-03,添加页码（归入 E/P 共用入口）,E,P0,,visual_editor,no
+E-04,添加水印（文字/图片、透明度、旋转、平铺）,E,P0,,visual_editor,no
+E-05,绘制直线/箭头/矩形/椭圆,E,P1,,visual_editor,no
+E-06,自由手绘 / 画笔,E,P1,,visual_editor,no
+E-07,添加超链接（内部页跳转 / 外部 URI）,E,P1,,visual_editor,no
+E-08,添加图章（文字/图片/二维码/日期戳）,E,P1,,visual_editor,no
+E-09,添加动态水印（日期/用户名/页码变量）,E,P1,,visual_editor,no
+E-10,覆盖/替换局部区域（遮罩+重插）,E,P1,,visual_editor,no
+E-11,对象选择/移动/缩放/删除/层级调整,E,P1,,visual_editor,no
+E-12,插入空白页,E,P1,,visual_editor,no
+E-13,插入图片文件作为新页（JPG→PDF）,E,P1,,visual_editor,no
+E-14,叠加/水印另一个 PDF（Overlay / Underlay）,E,P1,,visual_editor,no
+E-15,添加富文本 HTML 块（表格、样式）,E,P2,,visual_editor,no
+E-16,添加页眉页脚变量（文档标题、总页数）,E,P2,,visual_editor,no
+E-17,删除图像/删除指定内容类型,E,P2,,visual_editor,no
+E-18,替换页面中的图片,E,P2,,visual_editor,no
+E-19,调整颜色/对比度/亮度/饱和度,E,P2,,visual_editor,no
+E-20,反色 / 灰度化 / 黑白二值化,E,P2,,visual_editor,no
+E-21,替换/反色指定颜色,E,P2,,visual_editor,no
+E-22,内容展平（Flatten 注释与表单为页面内容）,E,P1,,visual_editor,no
+A-01,高亮 / 下划线 / 删除线 / 波浪线,A,P0,,visual_editor,no
+A-02,便签 / 文字批注,A,P0,,visual_editor,no
+A-03,批注列表、筛选与定位,A,P1,,visual_editor,no
+A-04,批注回复与解决状态,A,P1,,visual_editor,no
+A-05,导出批注摘要（MD/JSON/CSV）,A,P1,,visual_editor,no
+A-06,永久涂黑（文本/区域/整页）,A,P0,,visual_editor,no
+A-07,按关键词/正则批量涂黑,A,P1,,visual_editor,no
+A-08,涂黑后内容清除校验,A,P1,,visual_editor,no
+A-09,两份 PDF 文本差异对比,A,P1,,visual_editor,no
+A-10,两份 PDF 视觉差异对比,A,P1,,visual_editor,no
+A-11,添加手写签名（绘制/图片/文字体）,A,P0,,visual_editor,no
+A-12,比较结果导出为报告 PDF,A,P2,,visual_editor,no
+A-13,删除全部批注 / 按类型删除,A,P1,,visual_editor,no
+A-14,导入/导出 FDF / XFDF 批注,A,P2,,visual_editor,no
+A-15,批注作者与时间戳设置,A,P1,,visual_editor,no
+A-16,测量工具（长度/面积/角度）,A,P2,,visual_editor,no
+A-17,审阅追踪与版本备注,A,P2,,visual_editor,no
+A-18,文本选择翻译/摘要（可选 AI 插件）,A,P2,,visual_editor,no
+A-19,添加印章/日期戳到批注层,A,P1,,visual_editor,no
+A-20,批注扁平化（转为页面内容）,A,P1,,visual_editor,no
+C-01,PDF → Word (DOCX) 版式优先,C,P1,,conversion,no
+C-02,PDF → Word 内容优先,C,P1,,conversion,no
+C-03,PDF → Excel (XLSX),C,P1,,conversion,no
+C-04,PDF → PowerPoint (PPTX),C,P1,,conversion,no
+C-05,PDF → 纯文本 TXT,C,P0,pdf.extract_text,conversion,yes
+C-06,PDF → Markdown,C,P1,,conversion,no
+C-07,PDF → HTML,C,P1,,conversion,no
+C-08,PDF → JPG / PNG / WebP（逐页）,C,P0,,conversion,no
+C-09,PDF → TIFF / BMP,C,P1,,conversion,no
+C-10,PDF → SVG / EPS / PS,C,P2,,conversion,no
+C-11,PDF → CSV / JSON（结构化提取）,C,P1,,conversion,no
+C-12,PDF → PDF/A（1b/2b/3b 归档）,C,P2,,conversion,no
+C-13,PDF → PDF/X（印前）,C,P2,,conversion,no
+C-14,PDF → EPUB / RTF,C,P2,,conversion,no
+C-15,提取全部内嵌图片 → ZIP,C,P1,,conversion,no
+C-16,提取内嵌字体/附件,C,P2,,conversion,no
+C-17,按页/按书签分章导出,C,P1,,conversion,no
+C-18,导出为可搜索 PDF（OCR 副本）,C,P1,,conversion,no
+C-19,导出为无障碍音频/DAISY,C,P2,,conversion,no
+C-20,转换任务质量评分与人工复核提示,C,P1,,conversion,no
+I-01,Word (DOC/DOCX) → PDF,I,P0,,conversion,no
+I-02,Excel (XLS/XLSX) → PDF,I,P0,,conversion,no
+I-03,PowerPoint (PPT/PPTX) → PDF,I,P0,,conversion,no
+I-04,图片 (JPG/PNG/WebP/BMP) → PDF,I,P0,,conversion,no
+I-05,TIFF 多页 → PDF,I,P1,,conversion,no
+I-06,SVG / EPS / PS → PDF,I,P1,,conversion,no
+I-07,HTML / URL → PDF,I,P1,,conversion,no
+I-08,Markdown / LaTeX → PDF,I,P1,,conversion,no
+I-09,TXT / RTF / CSV → PDF,I,P1,,conversion,no
+I-10,ODT / ODS / ODP → PDF,I,P1,,conversion,no
+I-11,EPUB / MOBI → PDF,I,P2,,conversion,no
+I-12,CAD / DWG → PDF,I,P2,,conversion,no
+I-13,邮件 EML / MSG → PDF,I,P2,,conversion,no
+I-14,扫描仪/相机直接导入（WIA/TWAIN/SANE）,I,P1,,conversion,no
+I-15,"虚拟打印机（系统级""打印为 PDF""）",I,P2,,conversion,no
+I-16,FDF / XFDF / JSON 表单数据 → PDF,I,P1,,conversion,no
+I-17,ZIP 内图片批量转 PDF,I,P2,,batch_workspace,no
+I-18,模板套打 / 邮件合并,I,P2,,multi_file_queue,no
+O-01,扫描 PDF → 可搜索 PDF,O,P0,,recognition,no
+O-02,多语言 OCR（中/英/日/多语种）,O,P1,,recognition,no
+O-03,区域 OCR（指定矩形识别）,O,P1,,recognition,no
+O-04,表格 OCR 与结构重建,O,P1,,recognition,no
+O-05,公式识别（LaTeX/MathML）,O,P2,,recognition,no
+O-06,倾斜矫正（Deskew）,O,P1,,recognition,no
+O-07,透视矫正,O,P2,,recognition,no
+O-08,去除黑边/裁边（Deskew + Crop）,O,P1,,recognition,no
+O-09,去噪 / 去污 / 去斑点,O,P1,,recognition,no
+O-10,对比度增强 / 二值化 / 锐化,O,P1,,recognition,no
+O-11,灰度 / 彩色模式转换,O,P1,,recognition,no
+O-12,DPI 重采样,O,P1,,recognition,no
+O-13,双面扫描页合并为双面文档,O,P2,,recognition,no
+O-14,一张扫描含多页的自动分割,O,P2,,recognition,no
+O-15,OCR 置信度统计与低置信标记,O,P2,,recognition,no
+O-16,OCR 模型本地管理与下载,O,P1,,recognition,no
+O-17,手写体识别（可选增强）,O,P2,,recognition,no
+O-18,扫描件批量 OCR 队列,O,P1,,recognition,no
+Z-01,有损压缩（图片降采样/重编码）,Z,P0,,simple_form,no
+Z-02,无损压缩（对象流/重复对象清理）,Z,P0,pdf.compress_lossless,simple_form,yes
+Z-03,图片压缩（JPEG / JPEG2000 / Flate）,Z,P1,,simple_form,no
+Z-04,字体子集化,Z,P1,,simple_form,no
+Z-05,移除未使用资源与悬空对象,Z,P1,,simple_form,no
+Z-06,线性化（Fast Web View）,Z,P1,,simple_form,no
+Z-07,透明层展平（降低渲染开销）,Z,P1,,simple_form,no
+Z-08,压缩预设（邮件/网页/打印/归档）,Z,P1,,simple_form,no
+Z-09,压缩前后体积与质量对比报告,Z,P1,,inspection,no
+Z-10,批量压缩与阈值控制（仅压缩超过 N MB）,Z,P1,,batch_workspace,no
+Z-11,增量保存清理（去除修订历史）,Z,P2,,simple_form,no
+Z-12,移除缩略图/元数据以瘦身,Z,P1,,simple_form,no
+Z-13,对象流（Object Streams）与交叉流优化,Z,P2,,simple_form,no
+Z-14,图片重复去重（相同哈希复用）,Z,P2,,simple_form,no
+Z-15,预设效果评估（抽样渲染对比）,Z,P2,,inspection,no
+Z-16,压缩失败自动回退原文件,Z,P1,,simple_form,no
+S-01,添加打开密码（AES-256）,S,P0,pdf.encrypt,security_workflow,yes
+S-02,设置权限（打印/复制/修改/注释/表单/提取/无障碍）,S,P0,pdf.encrypt,security_workflow,yes
+S-03,移除密码（已知密码解密）,S,P0,pdf.decrypt,security_workflow,yes
+S-04,修改/清除权限密码,S,P1,,security_workflow,no
+S-05,文字水印 / 图片水印（归入 E-04 共用）,S,P0,,security_workflow,no
+S-06,永久涂黑（归入 A-06 共用）,S,P0,,security_workflow,no
+S-07,Sanitize 清理（JS/嵌入文件/URI/操作/隐藏内容）,S,P1,,security_workflow,no
+S-08,加密方式检测与报告（RC4/AES-128/AES-256）,S,P1,,security_workflow,no
+S-09,绘制/图片/文字签名（视觉签名，归入 A-11）,S,P0,,security_workflow,no
+S-10,证书数字签名（PAdES B-B / B-T / B-LT / B-LTA）,S,P1,,security_workflow,no
+S-11,PKCS#11 / USB Key 硬件签名,S,P2,,security_workflow,no
+S-12,RFC 3161 时间戳,S,P1,,security_workflow,no
+S-13,数字签名验证（证书链/信任根/篡改检测）,S,P1,,security_workflow,no
+S-14,签名域（Signature Field）创建,S,P2,,security_workflow,no
+S-15,移除数字签名（使文件可编辑）,S,P1,,security_workflow,no
+S-16,表单锁定 / 解锁（归入 F-12）,S,P1,,security_workflow,no
+S-17,加密策略预设（标准/高安全/仅权限）,S,P2,,security_workflow,no
+S-18,批量加密 / 批量解密,S,P1,,security_workflow,no
+S-19,敏感信息扫描（关键词/正则/元数据）,S,P2,,security_workflow,no
+S-20,清理 XMP / 文档信息 / 修订记录,S,P1,,security_workflow,no
+S-21,文件哈希（SHA-256）与完整性校验,S,P1,,inspection,no
+S-22,安全审计日志（谁在何时执行了什么操作）,S,P2,,task_center,no
+F-01,填写 AcroForm 文本域,F,P0,pdf.fill_form,simple_form,yes
+F-02,填写复选框 / 单选按钮 / 下拉 / 列表框,F,P0,pdf.fill_form,simple_form,yes
+F-03,表单字段自动检测（为无域 PDF 生成可填域）,F,P1,,visual_editor,no
+F-04,表单字段枚举与信息面板,F,P1,,simple_form,no
+F-05,表单编辑器：新增文本/复选/单选/下拉/签名域,F,P1,,visual_editor,no
+F-06,表单字段属性编辑（名称/默认值/提示/格式/只读/必填）,F,P1,,visual_editor,no
+F-07,表单数据导出（FDF / XFDF / JSON / XML / CSV）,F,P1,,simple_form,no
+F-08,表单数据导入回填,F,P1,,simple_form,no
+F-09,表单扁平化（Flatten）,F,P0,pdf.flatten_form,simple_form,yes
+F-10,表单锁定 / 解锁字段,F,P1,,simple_form,no
+F-11,表单数据校验（正则/数值范围/必填）,F,P2,,simple_form,no
+F-12,XFA 表单检测与处理提示,F,P2,,simple_form,no
+F-13,表单字段自动排列/对齐,F,P2,,visual_editor,no
+F-14,批量套打（数据源 → 多份填好表单的 PDF）,F,P1,,batch_workspace,no
+F-15,计算字段与格式化（日期/数字/求和）,F,P2,,simple_form,no
+F-16,表单模板库管理与复用,F,P2,,visual_editor,no
+M-01,查看文档信息（标题/作者/主题/关键词/创建修改日期/生成器）,M,P0,pdf.inspect,inspection,yes
+M-02,编辑文档信息（XMP 与 Info 字典）,M,P1,,inspection,no
+M-03,全量结构报告（版本/字体/页面尺寸/权限/加密/对象数/附件）,M,P1,,inspection,no
+M-04,字体清单与嵌入状态,M,P1,,inspection,no
+M-05,书签/目录查看与跳转（复用 V-04）,M,P0,,document_workspace,no
+M-06,书签编辑（新增/重命名/嵌套/排序/删除/设置目标）,M,P1,,simple_form,no
+M-07,从文档标题/大纲自动生成书签,M,P2,,simple_form,no
+M-08,链接清单（查看/编辑/删除全部内外部链接）,M,P1,,inspection,no
+M-09,命名目标（Named Destinations）管理,M,P2,,simple_form,no
+M-10,附件管理（添加/提取/重命名/删除内嵌文件）,M,P1,,simple_form,no
+M-11,创建 PDF 包 / Portfolio（多文件打包）,M,P2,,simple_form,no
+M-12,检查/设置文档语言（`/Lang`）,M,P2,,inspection,no
+M-13,页面标签（Page Labels）设置（复用 P-27）,M,P2,,simple_form,no
+M-14,自动按文件名/标题重命名文件,M,P1,,simple_form,no
+M-15,导出结构清单（页/书签/注释/表单/字体 JSON）,M,P2,,inspection,no
+M-16,清理元数据 / 去痕（复用 S-20）,M,P1,,simple_form,no
+M-17,文档缩略图与封面预览生成,M,P1,,inspection,no
+M-18,批量读取/写入自定义 XMP 属性,M,P2,,batch_workspace,no
+Q-01,打开前 PDF 语法/结构校验,Q,P0,pdf.validate_structure,inspection,yes
+Q-02,损坏 PDF 修复与数据恢复,Q,P1,,simple_form,no
+Q-03,PDF/A-1/2/3 合规验证,Q,P2,,inspection,no
+Q-04,PDF/X 印前预检（Preflight）,Q,P2,,inspection,no
+Q-05,PDF/UA-1/2 无障碍检查,Q,P2,,inspection,no
+Q-06,Tagged PDF 结构树查看,Q,P2,,inspection,no
+Q-07,字体缺失/未嵌入检查,Q,P1,,inspection,no
+Q-08,图像分辨率与色彩空间检查（CMYK/RGB）,Q,P2,,inspection,no
+Q-09,加密与权限合规检查,Q,P1,,inspection,no
+Q-10,数字签名完整性校验（复用 S-13）,Q,P1,,inspection,no
+Q-11,线性化检查,Q,P2,,inspection,no
+Q-12,大文件/多页完整性批量巡检,Q,P2,,batch_workspace,no
+Q-13,修复前后差异对比,Q,P2,,simple_form,no
+Q-14,QPDF/veraPDF 外部工具路径配置,Q,P2,,simple_form,no
+B-01,多文件拖拽队列与批量执行,B,P0,,batch_workspace,no
+B-02,批量合并 / 拆分,B,P0,,batch_workspace,no
+B-03,批量压缩 / 优化,B,P0,,batch_workspace,no
+B-04,批量加水印 / 加页码 / 加元数据,B,P1,,batch_workspace,no
+B-05,批量加密 / 解密,B,P1,,batch_workspace,no
+B-06,批量 OCR,B,P1,,batch_workspace,no
+B-07,批量格式转换（入站/出站）,B,P1,,batch_workspace,no
+B-08,批量重命名（按标题/元数据/序号/正则）,B,P1,,batch_workspace,no
+B-09,工作流编排（串联多个工具）,B,P1,,batch_workspace,no
+B-10,文件夹监视与自动处理,B,P2,,batch_workspace,no
+B-11,命令行 CLI（与 GUI 操作等价）,B,P1,,shell,no
+B-12,REST API / 本地服务模式,B,P2,,shell,no
+B-13,宏录制 / 动作保存,B,P2,,batch_workspace,no
+B-14,条件路由（按内容/页数/大小分类处理）,B,P2,,batch_workspace,no
+B-15,任务日志、失败重试与断点续跑,B,P1,,batch_workspace,no
+B-16,MCP Server / AI Agent 工具接口（可选）,B,P2,,shell,no
+R-01,打印预览与打印（范围/份数/双面/纸张）,R,P0,,simple_form,no
+R-02,打印缩放（适应纸张/实际大小/自定义）,R,P1,,simple_form,no
+R-03,N-up 打印（每纸多页）,R,P1,,simple_form,no
+R-04,海报拼接打印（单页放大到多张纸）,R,P1,,simple_form,no
+R-05,小册子/折页打印（复用 P-20）,R,P1,,simple_form,no
+R-06,打印为 PDF（虚拟打印机或导出）,R,P1,,simple_form,no
+R-07,裁切标记 / 出血设置,R,P2,,simple_form,no
+R-08,页码范围/奇偶页筛选打印,R,P1,,simple_form,no
+R-09,打印背景/注释/表单外观选项,R,P1,,simple_form,no
+R-10,色彩管理与 ICC 配置,R,P2,,simple_form,no
+R-11,打印任务队列与进度,R,P2,,task_center,no
+R-12,输出为图片/PNG 序列（复用 C-08）,R,P1,,conversion,no
+U-01,应用主框架（工具栏/侧栏/工作区/状态栏）,U,P0,,shell,no
+U-02,工具选择器与搜索（按名称快速找功能）,U,P0,,shell,no
+U-03,统一任务进度/取消/通知中心,U,P0,,task_center,no
+U-04,设置面板（通用/渲染/性能/引擎/路径）,U,P0,,shell,no
+U-05,渲染后端配置（CPU tiny-skia 回退提示等）,U,P1,,shell,no
+U-06,主题（浅色/深色/跟随系统）与多语言,U,P1,,shell,no
+U-07,"非破坏性编辑与""另存为/导出副本""",U,P0,,shell,no
+U-08,自动保存草稿与崩溃恢复,U,P1,,shell,no
+U-09,文件锁与冲突检测,U,P1,,shell,no
+U-10,操作历史与审计日志（复用 S-22）,U,P2,,task_center,no
+U-11,引擎健康检查与外部依赖诊断,U,P1,,shell,no
+U-12,引擎选型偏好（开源优先/商业优先/内容优先）,U,P1,,shell,no
+U-13,离线/隐私模式开关（禁止一切网络调用）,U,P1,,shell,no
+U-14,批量操作撤销与恢复,U,P2,,batch_workspace,no
+U-15,用户自定义输出目录与命名模板,U,P1,,shell,no
+U-16,插件/外部工具注册机制,U,P2,,shell,no
+X-01,PDF JavaScript 查看与禁用策略,X,P2,,simple_form,no
+X-02,OCG 图层查看/开关,X,P2,,simple_form,no
+X-03,3D 注释与富媒体播放,X,P2,,simple_form,no
+X-04,矢量图形/路径查看与提取,X,P2,,conversion,no
+X-05,色彩空间转换（RGB ↔ CMYK / ICC）,X,P2,,conversion,no
+X-06,印前拼版与出血/裁切标记（复用 R-07）,X,P2,,conversion,no
+X-07,法律取证批量 Bates + 载荷/审计,X,P2,,security_workflow,no
+X-08,行业合规配置（HIPAA/SOX/等保）,X,P2,,security_workflow,no
+X-09,内容语义索引与全文检索库,X,P2,,recognition,no
+X-10,AI 摘要/翻译/问答（可选插件，需授权）,X,P2,,recognition,no
+X-11,服务端部署（Docker + REST + SSO）,X,P2,,shell,no
+X-12,SDK / 脚本扩展接口,X,P2,,shell,no
+X-13,数字版权/水印策略与 DLP 集成,X,P2,,security_workflow,no
+X-14,自动化测试样本库与回归基线,X,P1,,simple_form,no

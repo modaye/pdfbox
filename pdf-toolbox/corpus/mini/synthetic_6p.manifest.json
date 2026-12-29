@@ -1,0 +1,26 @@
+generated corpus\mini\synthetic_6p.pdf
+{
+  "id": "synthetic-6p-001",
+  "sha256": "8ed32adf0d0f80c4597ab10bf3a0fea20101a77bb3eb731470054d0edef408c6",
+  "bytes": 2328,
+  "pages": 6,
+  "features": [
+    "text_layer",
+    "ascii_text",
+    "bookmarks",
+    "info_metadata"
+  ],
+  "expected": {
+    "page_count": 6,
+    "has_bookmarks": true,
+    "text_probe_contains": [
+      "SAMPLE_TOKEN_001"
+    ]
+  },
+  "source": {
+    "kind": "synthetic",
+    "generator_version": "1.0"
+  },
+  "license": "CC0-1.0",
+  "privacy": "synthetic"
+}
