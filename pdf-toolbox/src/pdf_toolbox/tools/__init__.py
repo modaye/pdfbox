@@ -1,10 +1,12 @@
-"""Tool catalog: P0 representative tools sharing domain Operations."""
+"""Tool catalog: page-structure, metadata and image-conversion tools."""
 from __future__ import annotations
 
 from pdf_toolbox.application.interaction import apply_profile
 from pdf_toolbox.application.registry import ToolRegistry
 from pdf_toolbox.tools import (
+    pdf_add_page_numbers,
     pdf_compress_lossless,
+    pdf_crop,
     pdf_delete_pages,
     pdf_duplicate,
     pdf_extract,
@@ -13,12 +15,24 @@ from pdf_toolbox.tools import (
     pdf_encrypt,
     pdf_fill_form,
     pdf_flatten_form,
+    pdf_from_images,
     pdf_insert,
     pdf_inspect,
+    pdf_interleave,
     pdf_merge,
+    pdf_nup,
+    pdf_reorder,
+    pdf_resize,
     pdf_rotate,
+    pdf_set_metadata,
     pdf_split,
+    pdf_split_bookmarks,
+    pdf_split_fixed,
+    pdf_split_odd_even,
+    pdf_split_size,
+    pdf_to_images,
     pdf_validate,
+    pdf_watermark,
 )
 
 TOOLS = (
@@ -37,6 +51,20 @@ TOOLS = (
     pdf_flatten_form.TOOL,
     pdf_compress_lossless.TOOL,
     pdf_validate.TOOL,
+    pdf_reorder.TOOL,
+    pdf_crop.TOOL,
+    pdf_resize.TOOL,
+    pdf_nup.TOOL,
+    pdf_split_fixed.TOOL,
+    pdf_split_odd_even.TOOL,
+    pdf_split_bookmarks.TOOL,
+    pdf_split_size.TOOL,
+    pdf_interleave.TOOL,
+    pdf_set_metadata.TOOL,
+    pdf_to_images.TOOL,
+    pdf_from_images.TOOL,
+    pdf_watermark.TOOL,
+    pdf_add_page_numbers.TOOL,
 )
 
 

@@ -49,7 +49,7 @@ class ToolDefinition:
     policy: ToolPolicy
     requirements: ToolRequirements
     build_plan: Callable[[BaseModel, PlanningContext], ExecutionPlan]
-    output_kind: Literal["pdf", "text"] = "pdf"
+    output_kind: Literal["pdf", "text", "images"] = "pdf"
     tolerates_parse_failure: bool = False
     accepts_encrypted_source: bool = False
     expect_encrypted_output: bool = False

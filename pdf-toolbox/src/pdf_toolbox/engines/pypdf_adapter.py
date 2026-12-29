@@ -6,6 +6,7 @@ Output verification uses pypdfium2, an independent parser/renderer.
 from __future__ import annotations
 
 import importlib.metadata
+import io
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -14,6 +15,7 @@ import pypdfium2 as pdfium
 
 from pdf_toolbox.domain.documents import DocumentProfile, Evidence
 from pdf_toolbox.domain.errors import ErrorCode, ToolError
+from pdf_toolbox.domain.units import mm_to_pt
 from pdf_toolbox.engines.contracts import (
     EngineCapabilities,
     ExecutionPlan,
@@ -31,8 +33,105 @@ OPERATIONS = frozenset(
         "inspect", "split_pages", "select_pages", "merge_documents", "rotate_pages",
         "extract_text", "compress_lossless", "validate_structure",
         "encrypt", "decrypt", "fill_form", "flatten_form",
+        "reorder_pages", "crop_pages", "resize_pages", "nup",
+        "split_fixed", "split_odd_even", "split_bookmarks", "split_size",
+        "interleave", "set_metadata", "to_images", "from_images",
+        "watermark", "add_page_numbers",
     }
 )
+
+_QT_APP = None
+
+
+def _ensure_qt_app():
+    """QPainter/QPdfWriter need a QGuiApplication; reuse an existing one if present."""
+    global _QT_APP
+    import os
+    from pathlib import Path
+
+    from PySide6.QtGui import QGuiApplication
+
+    # The offscreen/minimal platform plugins ship no fonts; point the basic font
+    # database at the OS font directory so QPainter text (watermark/page numbers)
+    # actually renders when running headless.
+    platform = os.environ.get("QT_QPA_PLATFORM", "").split(":")[0].lower()
+    if platform in {"offscreen", "minimal"} and not os.environ.get("QT_QPA_FONTDIR"):
+        for candidate in (
+            Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts",
+            Path("/usr/share/fonts"),
+            Path("/System/Library/Fonts"),
+        ):
+            if candidate.is_dir():
+                os.environ["QT_QPA_FONTDIR"] = str(candidate)
+                break
+    app = QGuiApplication.instance()
+    if app is None:
+        app = QGuiApplication([])
+        _QT_APP = app
+    return app
+
+
+def _safe_filename_part(text: str, fallback: str = "bookmark", max_length: int = 40) -> str:
+    cleaned = "".join("_" if ch in '\\/:*?"<>|' else ch for ch in str(text)).strip()
+    cleaned = "_".join(cleaned.split())
+    return cleaned[:max_length].rstrip("._ ") or fallback
+
+
+def _fit_transform(page, box_w: float, box_h: float, fit: str = "contain", offset_x: float = 0.0, offset_y: float = 0.0):
+    """Map a source page (including its /Rotate) into a target box.
+
+    pypdf Transformation calls compose in order: each call is applied after the
+    previous one, so the returned chain translates origin -> rotates -> scales
+    -> centres inside the target box.
+    """
+    rotation = int(page.get("/Rotate", 0)) % 360
+    mb = page.mediabox
+    left, bottom = float(mb.left), float(mb.bottom)
+    sw, sh = float(mb.width), float(mb.height)
+    eff_w, eff_h = (sh, sw) if rotation in (90, 270) else (sw, sh)
+    if fit == "stretch":
+        sx, sy = box_w / eff_w, box_h / eff_h
+    else:
+        sx = sy = min(box_w / eff_w, box_h / eff_h)
+    tx = offset_x + (box_w - eff_w * sx) / 2.0
+    ty = offset_y + (box_h - eff_h * sy) / 2.0
+    transform = pypdf.Transformation().translate(-left, -bottom)
+    if rotation == 90:
+        transform = transform.rotate(-90).translate(0, sw)
+    elif rotation == 180:
+        transform = transform.rotate(180).translate(sw, sh)
+    elif rotation == 270:
+        transform = transform.rotate(90).translate(sh, 0)
+    return transform.scale(sx, sy).translate(tx, ty)
+
+
+def _make_overlay(path: Path, width_pt: float, height_pt: float, draw_fn) -> None:
+    """Render one overlay page (same size as the target page) with Qt at 72 dpi."""
+    from PySide6.QtCore import QMarginsF, QSizeF
+    from PySide6.QtGui import QPageLayout, QPageSize, QPainter, QPdfWriter
+
+    _ensure_qt_app()
+    writer = QPdfWriter(str(path))
+    writer.setResolution(72)
+    writer.setPageSize(QPageSize(QSizeF(width_pt, height_pt), QPageSize.Unit.Point, "Custom"))
+    writer.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout.Unit.Point)
+    painter = QPainter(writer)
+    if not painter.isActive():
+        raise ToolError(ErrorCode.PDF_UNSUPPORTED_FEATURE, "unable to start overlay painter")
+    try:
+        draw_fn(painter, float(width_pt), float(height_pt))
+    finally:
+        painter.end()
+
+
+def _content_font(size_px: int, bold: bool = False):
+    from PySide6.QtGui import QFont
+
+    font = QFont()
+    font.setFamilies(["Microsoft YaHei", "Segoe UI", "Noto Sans CJK SC", "sans-serif"])
+    font.setPixelSize(int(size_px))
+    font.setBold(bold)
+    return font
 PERMISSION_MAP = {
     "print": "PRINT",
     "modify": "MODIFY",
@@ -236,7 +335,10 @@ class PypdfAdapter:
 
         if op == "extract_text":
             reader = self._open(args["source"]["path"])
-            pages_text = [p.extract_text() or "" for p in reader.pages]
+            if args.get("reading_order") == "layout":
+                pages_text = [p.extract_text(extraction_mode="layout") or "" for p in reader.pages]
+            else:
+                pages_text = [p.extract_text() or "" for p in reader.pages]
             sep = "\n\n" if args.get("join_with") == "blank_line" else "\f"
             content = sep.join(pages_text)
             filename = args.get("filename") or f"{Path(args['source']['path']).stem}.txt"
@@ -418,6 +520,618 @@ class PypdfAdapter:
                 "updated_fields": list(values.keys()) if not flattened else [],
                 "flattened": flattened,
             }
+
+        if op == "reorder_pages":
+            reader = self._open(args["source"]["path"])
+            writer = pypdf.PdfWriter()
+            self._add_pages(writer, reader, args["pages"])
+            self._copy_metadata(writer, reader)
+            staged = self._write_staged(writer, staging, args["filename"])
+            context.report_progress("reorder_pages", len(args["pages"]), len(args["pages"]))
+            return {"staged_outputs": [staged], "order": list(args["pages"])}
+
+        if op == "crop_pages":
+            from pypdf.generic import RectangleObject
+
+            reader = self._open(args["source"]["path"])
+            writer = pypdf.PdfWriter()
+            self._add_pages(writer, reader, list(range(1, len(reader.pages) + 1)))
+            self._copy_metadata(writer, reader)
+            selected = set(args["pages"])
+            top = mm_to_pt(args["margin_top_mm"])
+            bottom = mm_to_pt(args["margin_bottom_mm"])
+            left = mm_to_pt(args["margin_left_mm"])
+            right = mm_to_pt(args["margin_right_mm"])
+            cropped: list[int] = []
+            for idx, page in enumerate(writer.pages, start=1):
+                if idx not in selected:
+                    continue
+                mb = page.mediabox
+                x0 = float(mb.left) + left
+                x1 = float(mb.right) - right
+                y0 = float(mb.bottom) + bottom
+                y1 = float(mb.top) - top
+                if x1 - x0 <= 1.0 or y1 - y0 <= 1.0:
+                    raise ToolError(ErrorCode.INVALID_PARAMS, f"crop margins exceed page {idx} size")
+                page.cropbox = RectangleObject([x0, y0, x1, y1])
+                cropped.append(idx)
+            staged = self._write_staged(writer, staging, args["filename"])
+            context.report_progress("crop_pages", len(cropped), len(cropped))
+            return {"staged_outputs": [staged], "cropped_pages": cropped}
+
+        if op == "resize_pages":
+            reader = self._open(args["source"]["path"])
+            writer = pypdf.PdfWriter()
+            target_w = float(args["target_width_pt"])
+            target_h = float(args["target_height_pt"])
+            selected = set(args["pages"])
+            total = len(reader.pages)
+            for idx, src in enumerate(reader.pages, start=1):
+                if context.is_cancelled():
+                    raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                if idx in selected:
+                    blank = writer.add_blank_page(width=target_w, height=target_h)
+                    blank.merge_transformed_page(
+                        src, _fit_transform(src, target_w, target_h, args["fit"]), over=True
+                    )
+                else:
+                    writer.add_page(src)
+                context.report_progress("resize_pages", idx, total)
+            self._copy_metadata(writer, reader)
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {"staged_outputs": [staged], "resized_pages": len(selected)}
+
+        if op == "nup":
+            reader = self._open(args["source"]["path"])
+            writer = pypdf.PdfWriter()
+            self._copy_metadata(writer, reader)
+            sheet_w = float(args["sheet_width_pt"])
+            sheet_h = float(args["sheet_height_pt"])
+            cols, rows = int(args["cols"]), int(args["rows"])
+            margin, gap = float(args["margin_pt"]), float(args["gap_pt"])
+            cell_w = (sheet_w - 2 * margin - (cols - 1) * gap) / cols
+            cell_h = (sheet_h - 2 * margin - (rows - 1) * gap) / rows
+            pages = list(args["pages"])
+            per_sheet = int(args["pages_per_sheet"])
+            total_sheets = (len(pages) + per_sheet - 1) // per_sheet
+            sheets = 0
+            for start in range(0, len(pages), per_sheet):
+                if context.is_cancelled():
+                    raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                chunk = pages[start : start + per_sheet]
+                sheet = writer.add_blank_page(width=sheet_w, height=sheet_h)
+                for pos, page_no in enumerate(chunk):
+                    col = pos % cols
+                    row = pos // cols
+                    x = margin + col * (cell_w + gap)
+                    y = sheet_h - margin - (row + 1) * cell_h - row * gap
+                    src = reader.pages[page_no - 1]
+                    sheet.merge_transformed_page(
+                        src, _fit_transform(src, cell_w, cell_h, "contain", x, y), over=True
+                    )
+                sheets += 1
+                context.report_progress("nup", sheets, total_sheets)
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {"staged_outputs": [staged], "sheets": sheets, "pages_placed": len(pages)}
+
+        if op == "split_fixed":
+            reader = self._open(args["source"]["path"])
+            stem = Path(args["source"]["path"]).stem
+            chunks = args["chunks"]
+            outputs: list[dict[str, Any]] = []
+            for i, chunk in enumerate(chunks, start=1):
+                if context.is_cancelled():
+                    raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                writer = pypdf.PdfWriter()
+                self._add_pages(writer, reader, list(range(chunk["start"], chunk["end"] + 1)))
+                self._copy_metadata(writer, reader)
+                filename = args["name_template"].format(
+                    stem=stem, index=chunk["index"], start=chunk["start"], end=chunk["end"]
+                )
+                outputs.append(self._write_staged(writer, staging, filename))
+                context.report_progress("split_fixed", i, len(chunks))
+            return {"staged_outputs": outputs, "part_count": len(outputs)}
+
+        if op == "split_odd_even":
+            reader = self._open(args["source"]["path"])
+            stem = Path(args["source"]["path"]).stem
+            outputs: list[dict[str, Any]] = []
+            for kind, pages in (("odd", args["odd_pages"]), ("even", args["even_pages"])):
+                if not pages:
+                    continue
+                writer = pypdf.PdfWriter()
+                self._add_pages(writer, reader, list(pages))
+                self._copy_metadata(writer, reader)
+                filename = args["name_template"].format(stem=stem, kind=kind)
+                outputs.append(self._write_staged(writer, staging, filename))
+            context.report_progress("split_odd_even", 1, 1)
+            return {
+                "staged_outputs": outputs,
+                "odd_pages": len(args["odd_pages"]),
+                "even_pages": len(args["even_pages"]),
+            }
+
+        if op == "split_bookmarks":
+            reader = self._open(args["source"]["path"])
+            total = len(reader.pages)
+            level = int(args["level"])
+
+            def walk(items, depth: int) -> list[tuple[int, str, int]]:
+                collected: list[tuple[int, str, int]] = []
+                for item in items:
+                    if isinstance(item, list):
+                        collected.extend(walk(item, depth + 1))
+                    else:
+                        try:
+                            page_index = reader.get_destination_page_number(item)
+                        except Exception:
+                            page_index = -1
+                        collected.append((depth, str(getattr(item, "title", "") or ""), page_index))
+                return collected
+
+            entries = walk(reader.outline, 1) if reader.outline else []
+            targets = [
+                (title, page_index + 1)
+                for depth, title, page_index in entries
+                if depth == level and page_index >= 0
+            ]
+            if not targets:
+                raise ToolError(ErrorCode.INVALID_PARAMS, f"no bookmarks found at level {level}")
+            targets.sort(key=lambda item: item[1])
+            unique: list[tuple[str, int]] = []
+            for title, start in targets:
+                if unique and start <= unique[-1][1]:
+                    continue
+                unique.append((title, start))
+            stem = Path(args["source"]["path"]).stem
+            outputs = []
+            for i, (title, start) in enumerate(unique):
+                end = unique[i + 1][1] - 1 if i + 1 < len(unique) else total
+                if start > total or end < start:
+                    continue
+                writer = pypdf.PdfWriter()
+                self._add_pages(writer, reader, list(range(start, end + 1)))
+                self._copy_metadata(writer, reader)
+                filename = args["name_template"].format(
+                    stem=stem, index=i + 1, title=_safe_filename_part(title), start=start, end=end
+                )
+                outputs.append(self._write_staged(writer, staging, filename))
+                context.report_progress("split_bookmarks", len(outputs), len(unique))
+            if not outputs:
+                raise ToolError(ErrorCode.INVALID_PARAMS, "bookmarks do not point to valid pages")
+            return {"staged_outputs": outputs, "chapter_count": len(outputs)}
+
+        if op == "split_size":
+            reader = self._open(args["source"]["path"])
+            total = len(reader.pages)
+            max_bytes = int(args["max_bytes"])
+
+            def measure(pages: list[int]) -> int:
+                writer = pypdf.PdfWriter()
+                self._add_pages(writer, reader, pages)
+                self._copy_metadata(writer, reader)
+                buf = io.BytesIO()
+                writer.write(buf)
+                return len(buf.getvalue())
+
+            chunks: list[list[int]] = []
+            current: list[int] = []
+            for page_no in range(1, total + 1):
+                if context.is_cancelled():
+                    raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                trial = current + [page_no]
+                if current and measure(trial) > max_bytes:
+                    chunks.append(current)
+                    current = [page_no]
+                else:
+                    current = trial
+            if current:
+                chunks.append(current)
+            stem = Path(args["source"]["path"]).stem
+            outputs = []
+            oversize: list[str] = []
+            for i, chunk in enumerate(chunks, start=1):
+                writer = pypdf.PdfWriter()
+                self._add_pages(writer, reader, chunk)
+                self._copy_metadata(writer, reader)
+                filename = args["name_template"].format(
+                    stem=stem, index=i, start=chunk[0], end=chunk[-1]
+                )
+                staged = self._write_staged(writer, staging, filename)
+                if Path(staged["staged_path"]).stat().st_size > max_bytes:
+                    oversize.append(filename)
+                outputs.append(staged)
+                context.report_progress("split_size", i, len(chunks))
+            return {"staged_outputs": outputs, "part_count": len(outputs), "oversize_parts": oversize}
+
+        if op == "interleave":
+            reader_a = self._open(args["first"]["path"])
+            reader_b = self._open(args["second"]["path"])
+            pages_a, pages_b = list(args["pages_first"]), list(args["pages_second"])
+            if args["start_with"] == "second":
+                first_reader, first_pages, second_reader, second_pages = reader_b, pages_b, reader_a, pages_a
+            else:
+                first_reader, first_pages, second_reader, second_pages = reader_a, pages_a, reader_b, pages_b
+            writer = pypdf.PdfWriter()
+            total = max(len(first_pages), len(second_pages))
+            for i in range(total):
+                if context.is_cancelled():
+                    raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                if i < len(first_pages):
+                    writer.add_page(first_reader.pages[first_pages[i] - 1])
+                if i < len(second_pages):
+                    writer.add_page(second_reader.pages[second_pages[i] - 1])
+                context.report_progress("interleave", i + 1, total)
+            self._copy_metadata(writer, reader_a)
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {
+                "staged_outputs": [staged],
+                "pages_from_first": len(pages_a),
+                "pages_from_second": len(pages_b),
+            }
+
+        if op == "set_metadata":
+            source = args["source"]["path"]
+            reader = self._open(source)
+            writer = pypdf.PdfWriter(clone_from=reader)
+            if args.get("clear_existing"):
+                writer._info = None
+                if "/Metadata" in writer._root_object:
+                    del writer._root_object["/Metadata"]
+            updates: dict[str, str] = {}
+            for key, field in (
+                ("/Title", "title"),
+                ("/Author", "author"),
+                ("/Subject", "subject"),
+                ("/Keywords", "keywords"),
+                ("/Creator", "creator"),
+                ("/Producer", "producer"),
+            ):
+                value = args.get(field)
+                if value is not None:
+                    updates[key] = str(value)
+            if updates:
+                writer.add_metadata(updates)
+            staged = self._write_staged(writer, staging, args["filename"])
+            context.report_progress("set_metadata", 1, 1)
+            meta = writer.metadata or {}
+            return {
+                "staged_outputs": [staged],
+                "metadata": {str(k): str(v) for k, v in meta.items()},
+            }
+
+        if op == "to_images":
+            from PySide6.QtGui import QImage
+
+            source = args["source"]["path"]
+            ext = args["format"]
+            fmt = "JPEG" if ext == "jpg" else ext.upper()
+            prefix = args["filename_prefix"]
+            doc = pdfium.PdfDocument(source)
+            outputs = []
+            try:
+                for idx, page_no in enumerate(args["pages"], start=1):
+                    if context.is_cancelled():
+                        raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                    page = doc[page_no - 1]
+                    try:
+                        bitmap = page.render(scale=args["dpi"] / 72.0)
+                        data = bytes(bitmap.buffer)
+                        image = QImage(
+                            data, bitmap.width, bitmap.height, bitmap.stride, QImage.Format.Format_BGR888
+                        )
+                        filename = f"{prefix}_p{page_no:03d}.{ext}"
+                        out_path = staging / filename
+                        ok = image.save(str(out_path), fmt, int(args["quality"]))
+                    finally:
+                        page.close()
+                    if not ok:
+                        raise ToolError(ErrorCode.PDF_UNSUPPORTED_FEATURE, f"image encoder unavailable: {ext}")
+                    outputs.append({"staged_path": str(out_path), "filename": filename, "expected_pages": None})
+                    context.report_progress("to_images", idx, len(args["pages"]))
+            finally:
+                doc.close()
+            return {
+                "staged_outputs": outputs,
+                "image_count": len(outputs),
+                "dpi": args["dpi"],
+                "format": ext,
+            }
+
+        if op == "from_images":
+            from PySide6.QtCore import QMarginsF, QRectF, QSizeF, Qt
+            from PySide6.QtGui import (
+                QColor,
+                QImageReader,
+                QPageLayout,
+                QPageSize,
+                QPainter,
+                QPdfWriter,
+            )
+
+            _ensure_qt_app()
+            image_paths = [str(p) for p in args["images"]]
+            probe_reader = QImageReader(image_paths[0])
+            probe_reader.setAutoTransform(True)
+            first_size = probe_reader.size()
+            if not first_size.isValid():
+                raise ToolError(
+                    ErrorCode.PDF_UNSUPPORTED_FEATURE,
+                    f"unable to read image: {Path(image_paths[0]).name}",
+                )
+            out_path = staging / args["filename"]
+            writer = QPdfWriter(str(out_path))
+            writer.setResolution(96)
+            page_size = args["page_size"]
+            orientation = args["orientation"]
+            if page_size == "auto":
+                width_mm = first_size.width() / 96.0 * 25.4
+                height_mm = first_size.height() / 96.0 * 25.4
+                if orientation == "auto":
+                    orientation = "landscape" if width_mm > height_mm else "portrait"
+                if (orientation == "landscape") != (width_mm > height_mm):
+                    width_mm, height_mm = height_mm, width_mm
+                writer.setPageSize(
+                    QPageSize(QSizeF(width_mm, height_mm), QPageSize.Unit.Millimeter, "Custom")
+                )
+            else:
+                page_ids = {
+                    "a4": QPageSize.PageSizeId.A4,
+                    "a3": QPageSize.PageSizeId.A3,
+                    "a5": QPageSize.PageSizeId.A5,
+                    "letter": QPageSize.PageSizeId.Letter,
+                }
+                writer.setPageSize(QPageSize(page_ids[page_size]))
+                if orientation == "auto":
+                    orientation = "portrait"
+                writer.setPageOrientation(
+                    QPageLayout.Orientation.Landscape
+                    if orientation == "landscape"
+                    else QPageLayout.Orientation.Portrait
+                )
+            writer.setPageMargins(
+                QMarginsF(
+                    args["margin_mm"], args["margin_mm"], args["margin_mm"], args["margin_mm"]
+                ),
+                QPageLayout.Unit.Millimeter,
+            )
+            painter = QPainter(writer)
+            if not painter.isActive():
+                raise ToolError(ErrorCode.PDF_UNSUPPORTED_FEATURE, "unable to start PDF painter")
+            background = QColor("black") if args["background"] == "black" else QColor("white")
+            rect = QRectF(0, 0, writer.width(), writer.height())
+            target_w, target_h = int(rect.width()), int(rect.height())
+            fit = args["fit"]
+            try:
+                for idx, path in enumerate(image_paths):
+                    if context.is_cancelled():
+                        raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                    reader = QImageReader(path)
+                    reader.setAutoTransform(True)
+                    image = reader.read()
+                    if image.isNull():
+                        raise ToolError(
+                            ErrorCode.PDF_UNSUPPORTED_FEATURE,
+                            f"unable to read image: {Path(path).name}",
+                        )
+                    if idx > 0 and not writer.newPage():
+                        raise ToolError(ErrorCode.PDF_UNSUPPORTED_FEATURE, "unable to add PDF page")
+                    painter.fillRect(rect, background)
+                    if fit == "stretch":
+                        scaled = image.scaled(
+                            target_w,
+                            target_h,
+                            Qt.AspectRatioMode.IgnoreAspectRatio,
+                            Qt.TransformationMode.SmoothTransformation,
+                        )
+                        painter.drawImage(int(rect.left()), int(rect.top()), scaled)
+                    elif fit == "cover":
+                        scaled = image.scaled(
+                            target_w,
+                            target_h,
+                            Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                            Qt.TransformationMode.SmoothTransformation,
+                        )
+                        painter.setClipRect(rect)
+                        painter.drawImage(
+                            int(rect.left() + (target_w - scaled.width()) / 2),
+                            int(rect.top() + (target_h - scaled.height()) / 2),
+                            scaled,
+                        )
+                        painter.setClipping(False)
+                    else:
+                        scaled = image.scaled(
+                            target_w,
+                            target_h,
+                            Qt.AspectRatioMode.KeepAspectRatio,
+                            Qt.TransformationMode.SmoothTransformation,
+                        )
+                        painter.drawImage(
+                            int(rect.left() + (target_w - scaled.width()) / 2),
+                            int(rect.top() + (target_h - scaled.height()) / 2),
+                            scaled,
+                        )
+                    context.report_progress("from_images", idx + 1, len(image_paths))
+            finally:
+                painter.end()
+            expected = len(image_paths)
+            return {
+                "staged_outputs": [
+                    {
+                        "staged_path": str(out_path),
+                        "filename": args["filename"],
+                        "expected_pages": expected,
+                    }
+                ],
+                "image_count": expected,
+            }
+
+        if op == "watermark":
+            from PySide6.QtCore import Qt
+            from PySide6.QtGui import QColor, QFontMetricsF, QImageReader, QPainter
+
+            _ensure_qt_app()
+            reader = self._open(args["source"]["path"])
+            writer = pypdf.PdfWriter()
+            self._add_pages(writer, reader, list(range(1, len(reader.pages) + 1)))
+            self._copy_metadata(writer, reader)
+            selected = set(args["pages"])
+            kind = args["kind"]
+            text = args.get("text") or ""
+            image = None
+            if kind == "image":
+                image_reader = QImageReader(str(args["image_path"]))
+                image_reader.setAutoTransform(True)
+                image = image_reader.read()
+                if image.isNull():
+                    raise ToolError(
+                        ErrorCode.PDF_UNSUPPORTED_FEATURE,
+                        f"unable to read watermark image: {Path(args['image_path']).name}",
+                    )
+            color = QColor(args["color"])
+            if not color.isValid():
+                raise ToolError(ErrorCode.INVALID_PARAMS, f"invalid watermark color: {args['color']}")
+            opacity = float(args["opacity"])
+            angle = float(args["rotation"])
+            tile = bool(args["tile"])
+            pages_done: list[int] = []
+            for idx, page in enumerate(writer.pages, start=1):
+                if idx not in selected:
+                    continue
+                if context.is_cancelled():
+                    raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                mb = page.mediabox
+                width_pt, height_pt = float(mb.width), float(mb.height)
+                rotation = int(page.get("/Rotate", 0)) % 360
+                disp_w, disp_h = (height_pt, width_pt) if rotation in (90, 270) else (width_pt, height_pt)
+
+                def draw(painter, width, height, disp_w=disp_w, disp_h=disp_h, rotation=rotation):
+                    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+                    painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
+                    painter.translate(width / 2.0, height / 2.0)
+                    if rotation:
+                        painter.rotate(-rotation)
+                    painter.setOpacity(opacity)
+                    if kind == "text":
+                        font = _content_font(int(args["font_size"]))
+                        painter.setFont(font)
+                        painter.setPen(color)
+                        metrics = QFontMetricsF(font)
+                        rect = metrics.boundingRect(text)
+                        painter.rotate(angle)
+                        if tile:
+                            step_x = max(rect.width() + 60.0, disp_w * 0.35)
+                            step_y = max(rect.height() * 3.0, disp_h * 0.18)
+                            cols = int(disp_w / step_x) + 3
+                            rows = int(disp_h / step_y) + 3
+                            for iy in range(-rows, rows + 1):
+                                for ix in range(-cols, cols + 1):
+                                    painter.drawText(
+                                        int(ix * step_x - rect.width() / 2.0), int(iy * step_y), text
+                                    )
+                        else:
+                            painter.drawText(
+                                int(-rect.width() / 2.0), int(rect.height() / 2.0), text
+                            )
+                    else:
+                        target_w = max(1.0, disp_w * float(args["image_scale"]))
+                        target_h = max(1.0, target_w * image.height() / max(1, image.width()))
+                        scaled = image.scaled(
+                            int(target_w),
+                            int(target_h),
+                            Qt.AspectRatioMode.KeepAspectRatio,
+                            Qt.TransformationMode.SmoothTransformation,
+                        )
+                        painter.rotate(angle)
+                        if tile:
+                            step_x = scaled.width() + 48.0
+                            step_y = scaled.height() + 48.0
+                            cols = int(disp_w / step_x) + 3
+                            rows = int(disp_h / step_y) + 3
+                            for iy in range(-rows, rows + 1):
+                                for ix in range(-cols, cols + 1):
+                                    painter.drawImage(
+                                        int(ix * step_x - scaled.width() / 2.0),
+                                        int(iy * step_y - scaled.height() / 2.0),
+                                        scaled,
+                                    )
+                        else:
+                            painter.drawImage(
+                                int(-scaled.width() / 2.0), int(-scaled.height() / 2.0), scaled
+                            )
+
+                overlay_path = staging / f".overlay-{idx}.pdf"
+                _make_overlay(overlay_path, width_pt, height_pt, draw)
+                overlay_page = pypdf.PdfReader(str(overlay_path)).pages[0]
+                page.merge_page(overlay_page, over=not args["behind"])
+                pages_done.append(idx)
+                context.report_progress("watermark", len(pages_done), len(selected))
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {"staged_outputs": [staged], "watermarked_pages": pages_done, "kind": kind}
+
+        if op == "add_page_numbers":
+            from PySide6.QtCore import QRectF, Qt
+            from PySide6.QtGui import QColor, QFontMetricsF, QPainter
+
+            _ensure_qt_app()
+            reader = self._open(args["source"]["path"])
+            total_pages = len(reader.pages)
+            writer = pypdf.PdfWriter()
+            self._add_pages(writer, reader, list(range(1, total_pages + 1)))
+            self._copy_metadata(writer, reader)
+            selected = list(args["pages"])
+            margin = mm_to_pt(args["margin_mm"])
+            color = QColor(args["color"])
+            position = args["position"]
+            numbered: list[int] = []
+            for order, page_no in enumerate(selected):
+                if context.is_cancelled():
+                    raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                label = args["format"].format(page=args["start_at"] + order, total=total_pages)
+                page = writer.pages[page_no - 1]
+                mb = page.mediabox
+                width_pt, height_pt = float(mb.width), float(mb.height)
+                rotation = int(page.get("/Rotate", 0)) % 360
+                disp_w, disp_h = (height_pt, width_pt) if rotation in (90, 270) else (width_pt, height_pt)
+
+                def draw(
+                    painter,
+                    width,
+                    height,
+                    disp_w=disp_w,
+                    disp_h=disp_h,
+                    rotation=rotation,
+                    label=label,
+                ):
+                    painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
+                    painter.translate(width / 2.0, height / 2.0)
+                    if rotation:
+                        painter.rotate(-rotation)
+                    font = _content_font(int(args["font_size"]))
+                    painter.setFont(font)
+                    painter.setPen(color)
+                    metrics = QFontMetricsF(font)
+                    line_h = metrics.height()
+                    box_w = disp_w - 2 * margin
+                    top = position.startswith("top")
+                    y0 = -disp_h / 2.0 + margin if top else disp_h / 2.0 - margin - line_h
+                    flags = Qt.AlignmentFlag.AlignVCenter
+                    if position.endswith("left"):
+                        flags |= Qt.AlignmentFlag.AlignLeft
+                    elif position.endswith("right"):
+                        flags |= Qt.AlignmentFlag.AlignRight
+                    else:
+                        flags |= Qt.AlignmentFlag.AlignHCenter
+                    painter.drawText(QRectF(-disp_w / 2.0 + margin, y0, box_w, line_h), int(flags), label)
+
+                overlay_path = staging / f".overlay-{page_no}.pdf"
+                _make_overlay(overlay_path, width_pt, height_pt, draw)
+                overlay_page = pypdf.PdfReader(str(overlay_path)).pages[0]
+                page.merge_page(overlay_page, over=True)
+                numbered.append(page_no)
+                context.report_progress("add_page_numbers", len(numbered), len(selected))
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {"staged_outputs": [staged], "numbered_pages": numbered}
 
         raise ToolError(ErrorCode.PDF_UNSUPPORTED_FEATURE, f"operation not supported: {op}")
 

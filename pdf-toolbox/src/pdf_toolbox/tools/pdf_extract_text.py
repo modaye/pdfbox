@@ -16,6 +16,10 @@ class ExtractTextParams(StrictModel):
     join_with: Literal["form_feed", "blank_line"] = Field(
         default="form_feed", description="页间分隔符：换页符或空行"
     )
+    reading_order: Literal["plain", "layout"] = Field(
+        default="plain",
+        description="阅读顺序：plain 为内容流顺序，layout 按版面坐标还原行列",
+    )
     output: OutputPolicy = Field(description="输出目录与冲突策略")
     filename: str | None = Field(default=None, description="输出 TXT 文件名")
 
@@ -46,6 +50,7 @@ TOOL = ToolDefinition(
         "elements": [
             {"type": "Control", "scope": "#/properties/source", "options": {"widget": "file-picker"}},
             {"type": "Control", "scope": "#/properties/join_with"},
+            {"type": "Control", "scope": "#/properties/reading_order"},
             {"type": "Control", "scope": "#/properties/output", "options": {"widget": "output-target-picker"}},
         ],
     },

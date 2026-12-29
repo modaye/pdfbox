@@ -199,6 +199,91 @@ PROFILES: dict[str, InteractionProfile] = {
         document_view="single",
         preview_mode="document_summary",
     ),
+    "pdf.reorder": _p(
+        "page_selection",
+        document_view="page_grid",
+        selection_mode="pages",
+        preview_mode="live",
+    ),
+    "pdf.crop": _p(
+        "page_selection",
+        document_view="page_grid",
+        selection_mode="pages",
+        preview_mode="live",
+    ),
+    "pdf.resize": _p(
+        "page_selection",
+        document_view="page_grid",
+        selection_mode="pages",
+        preview_mode="live",
+    ),
+    "pdf.nup": _p(
+        "page_selection",
+        document_view="page_grid",
+        selection_mode="pages",
+        preview_mode="document_summary",
+    ),
+    "pdf.split_fixed": _p(
+        "page_selection",
+        document_view="page_grid",
+        selection_mode="pages",
+        preview_mode="document_summary",
+    ),
+    "pdf.split_odd_even": _p(
+        "page_selection",
+        document_view="page_grid",
+        selection_mode="pages",
+        preview_mode="document_summary",
+    ),
+    "pdf.split_bookmarks": _p(
+        "page_selection",
+        document_view="page_grid",
+        selection_mode="pages",
+        preview_mode="document_summary",
+    ),
+    "pdf.split_size": _p(
+        "page_selection",
+        document_view="page_grid",
+        selection_mode="pages",
+        preview_mode="document_summary",
+    ),
+    "pdf.interleave": _p(
+        "multi_file_queue",
+        source_mode="multiple_pdf",
+        document_view="file_queue",
+        selection_mode="ordered_files",
+        preview_mode="document_summary",
+    ),
+    "pdf.set_metadata": _p(
+        "simple_form",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.to_images": _p(
+        "conversion",
+        document_view="single",
+        selection_mode="pages",
+        preview_mode="document_summary",
+    ),
+    "pdf.from_images": _p(
+        "conversion",
+        source_mode="multiple_pdf",
+        document_view="file_queue",
+        selection_mode="ordered_files",
+        preview_mode="document_summary",
+    ),
+    "pdf.watermark": _p(
+        "visual_editor",
+        document_view="single",
+        selection_mode="none",
+        preview_mode="live",
+    ),
+    "pdf.add_page_numbers": _p(
+        "simple_form",
+        document_view="single",
+        selection_mode="none",
+        preview_mode="live",
+    ),
 }
 
 

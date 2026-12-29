@@ -24,6 +24,24 @@ from pdf_toolbox.execution.context import Artifact, EngineReport, TaskContext, T
 from pdf_toolbox.transactions.file_tx import FileTransaction, capture_fingerprint, sha256_file
 
 
+_MEDIA_TYPES = {
+    ".pdf": "application/pdf",
+    ".txt": "text/plain",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+}
+
+
+def _media_type(output_kind: str, filename: str) -> str:
+    if output_kind == "pdf":
+        return "application/pdf"
+    if output_kind == "text":
+        return "text/plain"
+    return _MEDIA_TYPES.get(Path(filename).suffix.lower(), "application/octet-stream")
+
+
 @dataclass(frozen=True)
 class AuthorizationContext:
     allow_overwrite: bool = False
@@ -129,11 +147,22 @@ class ToolInvoker:
                             password=plan.normalized_arguments.get("user_password"),
                             expect_encrypted=definition.expect_encrypted_output,
                         )
-                    else:
+                    elif definition.output_kind == "text":
                         content = Path(item["staged_path"]).read_text(encoding="utf-8")
                         verification[item["filename"]] = {
                             "verifier": "utf8_text",
                             "characters": len(content),
+                        }
+                    else:
+                        size = Path(item["staged_path"]).stat().st_size
+                        if size <= 0:
+                            raise ToolError(
+                                ErrorCode.OUTPUT_VALIDATION_FAILED,
+                                f"staged output is empty: {item['filename']}",
+                            )
+                        verification[item["filename"]] = {
+                            "verifier": "file_bytes",
+                            "size_bytes": size,
                         }
                 # 7. Transaction commit
                 tx = FileTransaction(task_id, staging_dir / ".pdf-toolbox-journal.json")
@@ -147,7 +176,7 @@ class ToolInvoker:
                             artifact_id=uuid.uuid4().hex[:12],
                             role="primary",
                             path=final_path,
-                            media_type="application/pdf" if definition.output_kind == "pdf" else "text/plain",
+                            media_type=_media_type(definition.output_kind, item["filename"]),
                             size_bytes=Path(final_path).stat().st_size,
                             sha256=sha256_file(final_path),
                             page_count=item["expected_pages"],

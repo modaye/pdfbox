@@ -15,7 +15,9 @@ CSV_PATH = REPO / "templates" / "TOOL_CATALOG_TRACEABILITY.csv"
 
 PARTIAL = {
     "P-04": "缺缩略图多选与撤销栈（待 P-10/UI）",
-    "C-05": "阅读顺序切换待版面分析引擎",
+    "P-06": "重排引擎与 pdf.reorder 已落地，缩略图拖拽交互待 UI（P2）",
+    "P-08": "裁剪引擎与 pdf.crop 已落地，可视化选区交互待 UI（P3）",
+    "M-02": "Info 字典读写与清空已落地，XMP 属性编辑待 pikepdf 适配器",
     "F-01": "中文与多行字段值已验证，中文外观渲染待视觉回归",
     "F-02": "复选框与下拉已验证，单选按钮组待补回归",
 }
@@ -26,6 +28,9 @@ MANUAL_STATUS = {
 
 def main() -> None:
     registry = build_registry()
+    tool_count = len(registry.list())
+    operation_count = len({next(iter(t.requirements.operations)) for t in registry.list()})
+    summary = f"{operation_count} Operations / {tool_count} Tools / 1 pypdf Adapter"
     by_ref = {
         ref: tool
         for tool in registry.list()
@@ -48,7 +53,9 @@ def main() -> None:
         row["operations"] = next(iter(tool.requirements.operations))
         row["input_schema_version"] = str(tool.schema_version)
         row["risk_level"] = tool.policy.risk_level
-        row["engine_candidates"] = "pypdf" if tool.output_kind == "text" else "pypdf|pypdfium2"
+        row["engine_candidates"] = "pypdf" if tool.output_kind == "text" else (
+            "pypdfium2|qt" if tool.output_kind == "images" else "pypdf|pypdfium2"
+        )
         row["preservation_requirements"] = tool.requirements.preservation_policy
         row["mcp_exposure"] = "read_only" if not tool.policy.writes_files else "write_output_root"
         row["test_corpus_ids"] = "synthetic-6p-001"
@@ -57,7 +64,7 @@ def main() -> None:
             row["notes"] = PARTIAL[row["catalog_ref"]]
         else:
             row["acceptance_status"] = "accepted"
-            row["notes"] = "8 Operations / 1 pypdf Adapter"
+            row["notes"] = summary
 
     with CSV_PATH.open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields)

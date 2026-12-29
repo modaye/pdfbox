@@ -44,23 +44,23 @@
 | P-03 | 提取指定页为新 PDF | P0 | pypdf + pypdfium2 | 支持多选与范围输入 | [x] |
 | P-04 | 删除指定页 | P0 | pypdf + pypdfium2 | 缩略图多选、批量删除、可撤销 | [~] |
 | P-05 | 插入/导入其他 PDF 的页 | P0 | pypdf + pypdfium2 | 插入到指定位置前后 | [x] |
-| P-06 | 拖拽重排页面 | P0 | QML + PyMuPDF | 缩略图网格拖拽排序，即时预览 | [ ] |
+| P-06 | 拖拽重排页面 | P0 | QML + PyMuPDF | 缩略图网格拖拽排序，即时预览 | [~] |
 | P-07 | 旋转页面（90/180/270，单页或全部） | P0 | pypdf `/Rotate` | 无损旋转，批量应用 | [x] |
-| P-08 | 裁剪页面（可视化选区） | P0 | PyMuPDF `set_cropbox` | 支持应用到单页/全部/奇偶页 | [ ] |
+| P-08 | 裁剪页面（可视化选区） | P0 | PyMuPDF `set_cropbox` | 支持应用到单页/全部/奇偶页 | [~] |
 | P-09 | 复制/重复页面 | P0 | pypdf | 插入副本到指定位置 | [x] |
 | P-10 | 撤销 / 重做页面操作栈 | P0 | Python 命令模式 | 至少 30 步，跨操作一致 | [~] |
 | P-11 | 自动纠偏旋转（检测页面方向） | P1 | OCR/版面分析 | 批量校正倒置页，可人工复核 | [ ] |
-| P-12 | 按书签层级拆分 | P1 | pikepdf `outlines` | 选择层级，按章生成文件 | [ ] |
-| P-13 | 按目标文件大小拆分 | P1 | pikepdf + 体积估算 | 每份不超过设定 MB | [ ] |
-| P-14 | 按固定页数拆分 | P1 | pikepdf | 每 N 页一份 | [ ] |
-| P-15 | 按奇偶页拆分 | P1 | pikepdf | 分离单面/双面扫描 | [ ] |
+| P-12 | 按书签层级拆分 | P1 | pikepdf `outlines` | 选择层级，按章生成文件 | [x] |
+| P-13 | 按目标文件大小拆分 | P1 | pikepdf + 体积估算 | 每份不超过设定 MB | [x] |
+| P-14 | 按固定页数拆分 | P1 | pikepdf | 每 N 页一份 | [x] |
+| P-15 | 按奇偶页拆分 | P1 | pikepdf | 分离单面/双面扫描 | [x] |
 | P-16 | 按指定区域文本变化拆分 | P1 | PyMuPDF + 文本比对 | 如发票号变化时断页 | [ ] |
-| P-17 | 交错混排（双面扫描交替页） | P1 | pikepdf | 两份 PDF 按页交替合并 | [ ] |
-| P-18 | 调整页面尺寸 / 内容缩放 | P1 | PyMuPDF `show_pdf_page` | A3/A4/Letter/自定义，居中缩放 | [ ] |
-| P-19 | N-up 多页拼版（2/4/6/8/9 页每纸） | P1 | PyMuPDF | 可选顺序与边距 | [ ] |
+| P-17 | 交错混排（双面扫描交替页） | P1 | pikepdf | 两份 PDF 按页交替合并 | [x] |
+| P-18 | 调整页面尺寸 / 内容缩放 | P1 | PyMuPDF `show_pdf_page` | A3/A4/Letter/自定义，居中缩放 | [x] |
+| P-19 | N-up 多页拼版（2/4/6/8/9 页每纸） | P1 | PyMuPDF | 可选顺序与边距 | [x] |
 | P-20 | 小册子装订排版（Booklet Imposition） | P1 | PyMuPDF | 页序按折页规则重排 | [ ] |
 | P-21 | 多页拼接为单张长页 | P1 | PyMuPDF | 纵向/横向拼接，间距可调 | [ ] |
-| P-22 | 添加页码（位置/格式/起始值/跳过首页） | P1 | PyMuPDF `insert_text` | 支持前缀与奇偶页不同位置 | [ ] |
+| P-22 | 添加页码（位置/格式/起始值/跳过首页） | P1 | PyMuPDF `insert_text` | 支持前缀与奇偶页不同位置 | [x] |
 | P-23 | 添加 Bates 编号（法律编号） | P1 | PyMuPDF | 前缀+递增位数+后缀，批量一致 | [ ] |
 | P-24 | 添加页眉/页脚（文字/图片/页码变量） | P1 | PyMuPDF | 支持奇偶页、首页不同 | [ ] |
 | P-25 | 自动检测并删除空白页 | P1 | PyMuPDF 内容密度分析 | 阈值可调，预览命中页 | [ ] |
@@ -80,8 +80,8 @@
 |---|---|---|---|---|---|
 | E-01 | 添加文字（文本框、字体/字号/颜色/对齐） | P0 | PyMuPDF `insert_textbox` / `insert_htmlbox` | 所见即所得定位，支持中文 | [ ] |
 | E-02 | 添加图片（PNG/JPG，缩放/旋转/透明度） | P0 | PyMuPDF `insert_image` | 保持比例，可拖动定位 | [ ] |
-| E-03 | 添加页码（归入 E/P 共用入口） | P0 | PyMuPDF | 复用 P-22 | [ ] |
-| E-04 | 添加水印（文字/图片、透明度、旋转、平铺） | P0 | PyMuPDF | 单页/全部/奇偶页，前景或背景 | [ ] |
+| E-03 | 添加页码（归入 E/P 共用入口） | P0 | PyMuPDF | 复用 P-22 | [x] |
+| E-04 | 添加水印（文字/图片、透明度、旋转、平铺） | P0 | PyMuPDF | 单页/全部/奇偶页，前景或背景 | [x] |
 | E-05 | 绘制直线/箭头/矩形/椭圆 | P1 | PyMuPDF `Shape` | 线宽/颜色/填充可调 | [ ] |
 | E-06 | 自由手绘 / 画笔 | P1 | QML Canvas → PyMuPDF | 笔迹平滑，可撤销 | [ ] |
 | E-07 | 添加超链接（内部页跳转 / 外部 URI） | P1 | PyMuPDF `insert_link` | 可编辑/删除已有链接 | [ ] |
@@ -134,10 +134,10 @@
 | C-02 | PDF → Word 内容优先 | P1 | MinerU / Marker → pandoc | 扫描件与复杂版面语义结构正确 | [ ] |
 | C-03 | PDF → Excel (XLSX) | P1 | 表格识别（Camelot / MinerU / 商业） | 合并单元格与数字类型尽量保真 | [ ] |
 | C-04 | PDF → PowerPoint (PPTX) | P1 | 商业引擎 / 分页导出+拼装 | 每页对应一张幻灯片 | [ ] |
-| C-05 | PDF → 纯文本 TXT | P0 | pypdf `extract_text` | 阅读顺序可切换 | [~] |
+| C-05 | PDF → 纯文本 TXT | P0 | pypdf `extract_text` | 阅读顺序可切换 | [x] |
 | C-06 | PDF → Markdown | P1 | MinerU / Marker / pymupdf4llm | 标题、列表、表格、图片链接 | [ ] |
 | C-07 | PDF → HTML | P1 | PyMuPDF `get_text("html")` / Docling | 保留基本样式与图片 | [ ] |
-| C-08 | PDF → JPG / PNG / WebP（逐页） | P0 | PyMuPDF `get_pixmap` | DPI 可调，批量导出 ZIP | [ ] |
+| C-08 | PDF → JPG / PNG / WebP（逐页） | P0 | PyMuPDF `get_pixmap` | DPI 可调，批量导出 ZIP | [x] |
 | C-09 | PDF → TIFF / BMP | P1 | PyMuPDF + Pillow | 支持多页 TIFF | [ ] |
 | C-10 | PDF → SVG / EPS / PS | P2 | PyMuPDF `get_svg_image` / 外部工具 | 矢量路径保留 | [ ] |
 | C-11 | PDF → CSV / JSON（结构化提取） | P1 | MinerU / Marker / Docling | 输出带页码与块坐标 | [ ] |
@@ -158,7 +158,7 @@
 | I-01 | Word (DOC/DOCX) → PDF | P0 | LibreOffice / Word COM / 商业引擎 | 字体与分页尽量保真 | [ ] |
 | I-02 | Excel (XLS/XLSX) → PDF | P0 | LibreOffice | 多工作表、打印区域、分页 | [ ] |
 | I-03 | PowerPoint (PPT/PPTX) → PDF | P0 | LibreOffice | 每页幻灯片对应一页 | [ ] |
-| I-04 | 图片 (JPG/PNG/WebP/BMP) → PDF | P0 | PyMuPDF / Pillow | 多图合并、边距、方向、页大小 | [ ] |
+| I-04 | 图片 (JPG/PNG/WebP/BMP) → PDF | P0 | PyMuPDF / Pillow | 多图合并、边距、方向、页大小 | [x] |
 | I-05 | TIFF 多页 → PDF | P1 | Pillow / PyMuPDF | 每帧一页 | [ ] |
 | I-06 | SVG / EPS / PS → PDF | P1 | PyMuPDF / Ghostscript | 矢量保留 | [ ] |
 | I-07 | HTML / URL → PDF | P1 | WeasyPrint / Chromium headless | 支持 CSS、页眉页脚、超时控制 | [ ] |
@@ -226,7 +226,7 @@
 | S-02 | 设置权限（打印/复制/修改/注释/表单/提取/无障碍） | P0 | pypdf `UserAccessPermissions` | 权限位正确写入并被阅读器识别 | [x] |
 | S-03 | 移除密码（已知密码解密） | P0 | pypdf `decrypt` | 密码错误给出清晰提示 | [x] |
 | S-04 | 修改/清除权限密码 | P1 | pikepdf | 保留打开密码可单独修改 | [ ] |
-| S-05 | 文字水印 / 图片水印（归入 E-04 共用） | P0 | PyMuPDF | 支持透明度与平铺 | [ ] |
+| S-05 | 文字水印 / 图片水印（归入 E-04 共用） | P0 | PyMuPDF | 支持透明度与平铺 | [x] |
 | S-06 | 永久涂黑（归入 A-06 共用） | P0 | PyMuPDF | 底层对象真正移除 | [ ] |
 | S-07 | Sanitize 清理（JS/嵌入文件/URI/操作/隐藏内容） | P1 | pikepdf / qpdf | 清理后无可执行脚本与附件 | [ ] |
 | S-08 | 加密方式检测与报告（RC4/AES-128/AES-256） | P1 | pikepdf | 显示加密算法与权限位 | [ ] |
@@ -271,7 +271,7 @@
 | ID | 功能 | 优先级 | 引擎/模块 | 验收要点 | 状态 |
 |---|---|---|---|---|---|
 | M-01 | 查看文档信息（标题/作者/主题/关键词/创建修改日期/生成器） | P0 | pypdf `PdfReader.metadata` | 字段完整可读 | [x] |
-| M-02 | 编辑文档信息（XMP 与 Info 字典） | P1 | pikepdf / PyMuPDF | 保存后重新打开一致 | [ ] |
+| M-02 | 编辑文档信息（XMP 与 Info 字典） | P1 | pikepdf / PyMuPDF | 保存后重新打开一致 | [~] |
 | M-03 | 全量结构报告（版本/字体/页面尺寸/权限/加密/对象数/附件） | P1 | pikepdf + PyMuPDF | 可导出 JSON/HTML 报告 | [ ] |
 | M-04 | 字体清单与嵌入状态 | P1 | PyMuPDF `get_fonts` | 标注未嵌入字体 | [ ] |
 | M-05 | 书签/目录查看与跳转（复用 V-04） | P0 | PyMuPDF `get_toc` | 层级正确 | [ ] |

@@ -33,6 +33,23 @@ def test_extract_text_to_txt(sample_pdf: Path, tmp_path: Path):
     assert res.engine_report.verification["sample.txt"]["verifier"] == "utf8_text"
 
 
+def test_extract_text_layout_reading_order(sample_pdf: Path, tmp_path: Path):
+    out = tmp_path / "out"
+    out.mkdir()
+    res = _invoker().invoke(
+        "pdf.extract_text",
+        {
+            "source": {"path": str(sample_pdf)},
+            "reading_order": "layout",
+            "output": {"directory": str(out), "conflict": "fail"},
+            "filename": "layout.txt",
+        },
+    )
+    text = Path(res.artifacts[0].path).read_text(encoding="utf-8")
+    assert "SAMPLE_TOKEN_001" in text and "SAMPLE_TOKEN_006" in text
+    assert len(text.split("\f")) == 6
+
+
 def test_lossless_compression_preserves_text_and_page_count(sample_pdf: Path, tmp_path: Path):
     out = tmp_path / "out"
     out.mkdir()
