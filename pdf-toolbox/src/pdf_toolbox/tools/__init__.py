@@ -13,6 +13,7 @@ from pdf_toolbox.tools import (
     pdf_compress_lossless,
     pdf_compress_lossy,
     pdf_compress_preset,
+    pdf_cover_image,
     pdf_crop,
     pdf_delete_pages,
     pdf_duplicate,
@@ -26,6 +27,8 @@ from pdf_toolbox.tools import (
     pdf_filter_pages,
     pdf_flatten_form,
     pdf_from_images,
+    pdf_hash,
+    pdf_header_footer,
     pdf_insert,
     pdf_inspect,
     pdf_interleave,
@@ -45,8 +48,10 @@ from pdf_toolbox.tools import (
     pdf_split_fixed,
     pdf_split_odd_even,
     pdf_split_size,
+    pdf_structure_report,
     pdf_stitch,
     pdf_to_images,
+    pdf_to_tiff,
     pdf_validate,
     pdf_watermark,
 )
@@ -97,6 +102,11 @@ TOOLS = (
     pdf_extract_attachments.TOOL,
     pdf_add_attachments.TOOL,
     pdf_list_fonts.TOOL,
+    pdf_header_footer.TOOL,
+    pdf_to_tiff.TOOL,
+    pdf_structure_report.TOOL,
+    pdf_hash.TOOL,
+    pdf_cover_image.TOOL,
 )
 
 

@@ -372,6 +372,35 @@ PROFILES: dict[str, InteractionProfile] = {
         output_mode="report",
         result_presentation="report",
     ),
+    "pdf.header_footer": _p(
+        "simple_form",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.to_tiff": _p(
+        "conversion",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.structure_report": _p(
+        "inspection",
+        document_view="single",
+        preview_mode="result",
+        output_mode="report",
+        result_presentation="report",
+    ),
+    "pdf.hash": _p(
+        "inspection",
+        document_view="single",
+        preview_mode="result",
+        output_mode="report",
+        result_presentation="report",
+    ),
+    "pdf.cover_image": _p(
+        "conversion",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
 }
 
 

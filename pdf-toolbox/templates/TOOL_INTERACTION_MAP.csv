@@ -42,7 +42,7 @@ P-20,小册子装订排版（Booklet Imposition）,P,P1,pdf.booklet,page_selecti
 P-21,多页拼接为单张长页,P,P1,pdf.stitch,page_selection,yes
 P-22,添加页码（位置/格式/起始值/跳过首页）,P,P1,pdf.add_page_numbers,simple_form,yes
 P-23,添加 Bates 编号（法律编号）,P,P1,pdf.bates,simple_form,yes
-P-24,添加页眉/页脚（文字/图片/页码变量）,P,P1,,visual_editor,no
+P-24,添加页眉/页脚（文字/图片/页码变量）,P,P1,pdf.header_footer,simple_form,yes
 P-25,自动检测并删除空白页,P,P1,pdf.remove_blank_pages,simple_form,yes
 P-26,替换页面（用另一 PDF 的页覆盖）,P,P1,pdf.replace_pages,page_selection,yes
 P-27,"设置页面标签（Page Labels，如 i,1,2）",P,P2,,simple_form,no
@@ -101,7 +101,7 @@ C-05,PDF → 纯文本 TXT,C,P0,pdf.extract_text,conversion,yes
 C-06,PDF → Markdown,C,P1,,conversion,no
 C-07,PDF → HTML,C,P1,,conversion,no
 C-08,PDF → JPG / PNG / WebP（逐页）,C,P0,pdf.to_images,conversion,yes
-C-09,PDF → TIFF / BMP,C,P1,,conversion,no
+C-09,PDF → TIFF / BMP,C,P1,pdf.to_tiff,conversion,yes
 C-10,PDF → SVG / EPS / PS,C,P2,,conversion,no
 C-11,PDF → CSV / JSON（结构化提取）,C,P1,,conversion,no
 C-12,PDF → PDF/A（1b/2b/3b 归档）,C,P2,,conversion,no
@@ -185,7 +185,7 @@ S-17,加密策略预设（标准/高安全/仅权限）,S,P2,,security_workflow,
 S-18,批量加密 / 批量解密,S,P1,,security_workflow,no
 S-19,敏感信息扫描（关键词/正则/元数据）,S,P2,pdf.scan_sensitive,inspection,yes
 S-20,清理 XMP / 文档信息 / 修订记录,S,P1,pdf.sanitize,security_workflow,yes
-S-21,文件哈希（SHA-256）与完整性校验,S,P1,,inspection,no
+S-21,文件哈希（SHA-256）与完整性校验,S,P1,pdf.hash,inspection,yes
 S-22,安全审计日志（谁在何时执行了什么操作）,S,P2,,task_center,no
 F-01,填写 AcroForm 文本域,F,P0,pdf.fill_form,simple_form,yes
 F-02,填写复选框 / 单选按钮 / 下拉 / 列表框,F,P0,pdf.fill_form,simple_form,yes
@@ -205,7 +205,7 @@ F-15,计算字段与格式化（日期/数字/求和）,F,P2,,simple_form,no
 F-16,表单模板库管理与复用,F,P2,,visual_editor,no
 M-01,查看文档信息（标题/作者/主题/关键词/创建修改日期/生成器）,M,P0,pdf.inspect,inspection,yes
 M-02,编辑文档信息（XMP 与 Info 字典）,M,P1,pdf.set_metadata,simple_form,yes
-M-03,全量结构报告（版本/字体/页面尺寸/权限/加密/对象数/附件）,M,P1,,inspection,no
+M-03,全量结构报告（版本/字体/页面尺寸/权限/加密/对象数/附件）,M,P1,pdf.structure_report,inspection,yes
 M-04,字体清单与嵌入状态,M,P1,pdf.list_fonts,inspection,yes
 M-05,书签/目录查看与跳转（复用 V-04）,M,P0,,document_workspace,no
 M-06,书签编辑（新增/重命名/嵌套/排序/删除/设置目标）,M,P1,,simple_form,no
@@ -219,7 +219,7 @@ M-13,页面标签（Page Labels）设置（复用 P-27）,M,P2,,simple_form,no
 M-14,自动按文件名/标题重命名文件,M,P1,,simple_form,no
 M-15,导出结构清单（页/书签/注释/表单/字体 JSON）,M,P2,,inspection,no
 M-16,清理元数据 / 去痕（复用 S-20）,M,P1,pdf.sanitize,security_workflow,yes
-M-17,文档缩略图与封面预览生成,M,P1,,inspection,no
+M-17,文档缩略图与封面预览生成,M,P1,pdf.cover_image,conversion,yes
 M-18,批量读取/写入自定义 XMP 属性,M,P2,,batch_workspace,no
 Q-01,打开前 PDF 语法/结构校验,Q,P0,pdf.validate_structure,inspection,yes
 Q-02,损坏 PDF 修复与数据恢复,Q,P1,,simple_form,no

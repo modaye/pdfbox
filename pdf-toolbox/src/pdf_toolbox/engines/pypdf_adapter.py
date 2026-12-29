@@ -40,6 +40,7 @@ OPERATIONS = frozenset(
         "booklet", "bates", "remove_blank_pages", "filter_pages", "scan_sensitive",
         "compress_preset", "extract_images", "sanitize",
         "stitch", "replace_pages", "extract_attachments", "add_attachments", "list_fonts",
+        "header_footer", "to_tiff", "structure_report", "hash", "cover_image",
     }
 )
 
@@ -332,6 +333,122 @@ PERMISSION_MAP = {
     "assemble": "ASSEMBLE_DOC",
     "print_high_res": "PRINT_TO_REPRESENTATION",
 }
+
+
+def _qimage_to_tiff_raw(image):
+    """Return (width, height, packed RGB/Gray bytes, is_grayscale) for TIFF writing."""
+    from PySide6.QtGui import QImage
+
+    gray = image.format() == QImage.Format.Format_Grayscale8
+    target = QImage.Format.Format_Grayscale8 if gray else QImage.Format.Format_RGB888
+    if image.format() != target:
+        image = image.convertToFormat(target)
+    channels = 1 if gray else 3
+    stride = image.bytesPerLine()
+    row_len = image.width() * channels
+    bits = bytes(image.constBits())
+    raw = b"".join(bits[y * stride : y * stride + row_len] for y in range(image.height()))
+    return image.width(), image.height(), raw, gray
+
+
+def _write_multipage_tiff(
+    path: Path,
+    frames: list[tuple[int, int, bytes, bool]],
+    dpi: int,
+    compression: str = "none",
+) -> None:
+    """Write a baseline little-endian multi-page TIFF (uncompressed or Adobe Deflate)."""
+    import struct
+    import zlib
+
+    if not frames:
+        raise ToolError(ErrorCode.INVALID_PARAMS, "no frames to write")
+    tag_count = 12
+    ifd_size = 2 + 12 * tag_count + 4
+    extra_offset = 8 + ifd_size * len(frames)
+    rational_offset = extra_offset
+    cursor = extra_offset + 8
+    encoded = [zlib.compress(raw) if compression == "deflate" else raw for _w, _h, raw, _g in frames]
+    strip_offsets, strip_lengths = [], []
+    for data in encoded:
+        strip_offsets.append(cursor)
+        strip_lengths.append(len(data))
+        cursor += len(data)
+
+    out = bytearray(b"II" + struct.pack("<HI", 42, 8))
+    for idx, (width, height, _raw, gray) in enumerate(frames):
+        next_ifd = 8 + ifd_size * (idx + 1) if idx + 1 < len(frames) else 0
+        entries = [
+            (256, 4, 1, width),
+            (257, 4, 1, height),
+            (258, 3, 1, 8),
+            (259, 3, 1, 8 if compression == "deflate" else 1),
+            (262, 3, 1, 1 if gray else 2),
+            (273, 4, 1, strip_offsets[idx]),
+            (277, 3, 1, 1 if gray else 3),
+            (278, 4, 1, height),
+            (279, 4, 1, strip_lengths[idx]),
+            (282, 5, 1, rational_offset),
+            (283, 5, 1, rational_offset),
+            (296, 3, 1, 2),
+        ]
+        out += struct.pack("<H", len(entries))
+        for tag, typ, count, value in entries:
+            payload = struct.pack("<HH", value, 0) if typ == 3 else struct.pack("<I", value)
+            out += struct.pack("<HHI", tag, typ, count) + payload
+        out += struct.pack("<I", next_ifd)
+    out += struct.pack("<II", dpi, 1)
+    for data in encoded:
+        out += data
+    path.write_bytes(bytes(out))
+
+
+def _collect_font_info(reader) -> list[dict[str, Any]]:
+    """Aggregate fonts across pages with /FontFile* embedding detection."""
+    fonts: dict[str, dict[str, Any]] = {}
+    for page_no, page in enumerate(reader.pages, start=1):
+        resources = page.get("/Resources")
+        if resources is None:
+            continue
+        resources = resources.get_object() if hasattr(resources, "get_object") else resources
+        if not isinstance(resources, dict):
+            continue
+        font_dict = resources.get("/Font")
+        if font_dict is None:
+            continue
+        font_dict = font_dict.get_object() if hasattr(font_dict, "get_object") else font_dict
+        if not isinstance(font_dict, dict):
+            continue
+        for _key, fref in font_dict.items():
+            fobj = fref.get_object() if hasattr(fref, "get_object") else fref
+            if not isinstance(fobj, dict):
+                continue
+            base_font = str(fobj.get("/BaseFont", "unknown")).lstrip("/")
+            subtype = str(fobj.get("/Subtype", "unknown")).lstrip("/")
+            descriptor = fobj.get("/FontDescriptor")
+            if subtype == "Type0" and descriptor is None:
+                descendants = fobj.get("/DescendantFonts")
+                if descendants is not None:
+                    dlist = descendants.get_object() if hasattr(descendants, "get_object") else descendants
+                    if isinstance(dlist, list) and dlist:
+                        d0 = dlist[0].get_object() if hasattr(dlist[0], "get_object") else dlist[0]
+                        if isinstance(d0, dict):
+                            descriptor = d0.get("/FontDescriptor")
+            desc = None
+            if descriptor is not None:
+                desc = descriptor.get_object() if hasattr(descriptor, "get_object") else descriptor
+            embedded = bool(
+                isinstance(desc, dict)
+                and any(k in desc for k in ("/FontFile", "/FontFile2", "/FontFile3"))
+            )
+            key = f"{base_font}|{subtype}|{embedded}"
+            entry = fonts.get(key)
+            if entry is None:
+                entry = {"base_font": base_font, "subtype": subtype, "embedded": embedded, "pages": []}
+                fonts[key] = entry
+            if page_no not in entry["pages"]:
+                entry["pages"].append(page_no)
+    return sorted(fonts.values(), key=lambda f: (f["base_font"], f["subtype"]))
 
 
 class PypdfAdapter:
@@ -2086,60 +2203,13 @@ class PypdfAdapter:
             source = args["source"]["path"]
             reader = self._open(source)
             total_pages = len(reader.pages)
-            fonts: dict[str, dict[str, Any]] = {}
-            for page_no, page in enumerate(reader.pages, start=1):
-                resources = page.get("/Resources")
-                if resources is None:
-                    continue
-                resources = resources.get_object() if hasattr(resources, "get_object") else resources
-                if not isinstance(resources, dict):
-                    continue
-                font_dict = resources.get("/Font")
-                if font_dict is None:
-                    continue
-                font_dict = font_dict.get_object() if hasattr(font_dict, "get_object") else font_dict
-                if not isinstance(font_dict, dict):
-                    continue
-                for _key, fref in font_dict.items():
-                    fobj = fref.get_object() if hasattr(fref, "get_object") else fref
-                    if not isinstance(fobj, dict):
-                        continue
-                    base_font = str(fobj.get("/BaseFont", "unknown")).lstrip("/")
-                    subtype = str(fobj.get("/Subtype", "unknown")).lstrip("/")
-                    descriptor = fobj.get("/FontDescriptor")
-                    if subtype == "Type0" and descriptor is None:
-                        descendants = fobj.get("/DescendantFonts")
-                        if descendants is not None:
-                            dlist = descendants.get_object() if hasattr(descendants, "get_object") else descendants
-                            if isinstance(dlist, list) and dlist:
-                                d0 = dlist[0].get_object() if hasattr(dlist[0], "get_object") else dlist[0]
-                                if isinstance(d0, dict):
-                                    descriptor = d0.get("/FontDescriptor")
-                    desc = None
-                    if descriptor is not None:
-                        desc = descriptor.get_object() if hasattr(descriptor, "get_object") else descriptor
-                    embedded = bool(
-                        isinstance(desc, dict)
-                        and any(k in desc for k in ("/FontFile", "/FontFile2", "/FontFile3"))
-                    )
-                    key = f"{base_font}|{subtype}|{embedded}"
-                    entry = fonts.get(key)
-                    if entry is None:
-                        entry = {
-                            "base_font": base_font,
-                            "subtype": subtype,
-                            "embedded": embedded,
-                            "pages": [],
-                        }
-                        fonts[key] = entry
-                    if page_no not in entry["pages"]:
-                        entry["pages"].append(page_no)
+            font_list = _collect_font_info(reader)
             report = {
                 "source": Path(source).name,
                 "page_count": total_pages,
-                "font_count": len(fonts),
-                "non_embedded": sorted({f["base_font"] for f in fonts.values() if not f["embedded"]}),
-                "fonts": sorted(fonts.values(), key=lambda f: (f["base_font"], f["subtype"])),
+                "font_count": len(font_list),
+                "non_embedded": sorted({f["base_font"] for f in font_list if not f["embedded"]}),
+                "fonts": font_list,
             }
             filename = args.get("filename") or f"{Path(source).stem}_fonts.json"
             out_path = staging / filename
@@ -2149,8 +2219,337 @@ class PypdfAdapter:
                 "staged_outputs": [
                     {"staged_path": str(out_path), "filename": filename, "expected_pages": None}
                 ],
-                "font_count": len(fonts),
+                "font_count": len(font_list),
                 "non_embedded_count": len(report["non_embedded"]),
+            }
+
+        if op == "header_footer":
+            import datetime
+
+            from PySide6.QtGui import QColor, QPainter
+
+            _ensure_qt_app()
+            color = QColor(args["color"])
+            if not color.isValid():
+                raise ToolError(ErrorCode.INVALID_PARAMS, f"invalid color: {args['color']}")
+            source = args["source"]["path"]
+            reader = self._open(source)
+            total_pages = len(reader.pages)
+            writer = pypdf.PdfWriter()
+            self._add_pages(writer, reader, list(range(1, total_pages + 1)))
+            self._copy_metadata(writer, reader)
+            title = str(reader.metadata.title or "") if reader.metadata else ""
+            title = title or Path(source).stem
+            today = datetime.date.today().isoformat()
+            margin = mm_to_pt(args["margin_mm"])
+            alignment = args["alignment"]
+            odd_even = bool(args["odd_even_different"])
+            font = _content_font(int(args["font_size"]))
+            header_pages: list[int] = []
+            footer_pages: list[int] = []
+            selected = list(args["pages"])
+            for idx, page_no in enumerate(selected, start=1):
+                if context.is_cancelled():
+                    raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                use_even = odd_even and page_no % 2 == 0
+                header_tpl = args.get("even_header_text") if use_even else args.get("header_text")
+                footer_tpl = args.get("even_footer_text") if use_even else args.get("footer_text")
+                values = {"page": page_no, "total": total_pages, "title": title, "date": today}
+                try:
+                    header_text = (header_tpl or "").format(**values)
+                    footer_text = (footer_tpl or "").format(**values)
+                except (KeyError, ValueError) as exc:
+                    raise ToolError(ErrorCode.INVALID_PARAMS, f"invalid header/footer template: {exc}") from exc
+                if not (header_text or footer_text):
+                    continue
+                page = writer.pages[page_no - 1]
+                mb = page.mediabox
+                width_pt, height_pt = float(mb.width), float(mb.height)
+                rotation = int(page.get("/Rotate", 0)) % 360
+                disp_w, disp_h = (height_pt, width_pt) if rotation in (90, 270) else (width_pt, height_pt)
+
+                def draw(
+                    painter,
+                    width,
+                    height,
+                    disp_w=disp_w,
+                    disp_h=disp_h,
+                    rotation=rotation,
+                    header_text=header_text,
+                    footer_text=footer_text,
+                ):
+                    painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
+                    painter.translate(width / 2.0, height / 2.0)
+                    if rotation:
+                        painter.rotate(-rotation)
+                    if header_text:
+                        _draw_margin_text(
+                            painter, disp_w, disp_h, f"top_{alignment}", margin, header_text, font, color
+                        )
+                    if footer_text:
+                        _draw_margin_text(
+                            painter, disp_w, disp_h, f"bottom_{alignment}", margin, footer_text, font, color
+                        )
+
+                overlay_path = staging / f".overlay-hf-{page_no}.pdf"
+                _make_overlay(overlay_path, width_pt, height_pt, draw)
+                overlay_page = pypdf.PdfReader(str(overlay_path)).pages[0]
+                page.merge_page(overlay_page, over=True)
+                if header_text:
+                    header_pages.append(page_no)
+                if footer_text:
+                    footer_pages.append(page_no)
+                context.report_progress("header_footer", idx, len(selected))
+            staged = self._write_staged(writer, staging, args["filename"])
+            return {
+                "staged_outputs": [staged],
+                "header_pages": header_pages,
+                "footer_pages": footer_pages,
+            }
+
+        if op == "to_tiff":
+            from PySide6.QtGui import QImage
+
+            source = args["source"]["path"]
+            fmt = args["format"]
+            doc = pdfium.PdfDocument(source)
+            images: list[tuple[int, object]] = []
+            try:
+                for idx, page_no in enumerate(args["pages"], start=1):
+                    if context.is_cancelled():
+                        raise ToolError(ErrorCode.CANCELLED_BEFORE_COMMIT, "task cancelled before commit")
+                    page = doc[page_no - 1]
+                    try:
+                        bitmap = page.render(scale=args["dpi"] / 72.0)
+                        data = bytes(bitmap.buffer)
+                        image = QImage(
+                            data, bitmap.width, bitmap.height, bitmap.stride, QImage.Format.Format_BGR888
+                        ).copy()
+                        if args["grayscale"]:
+                            image = image.convertToFormat(QImage.Format.Format_Grayscale8)
+                        images.append((page_no, image))
+                    finally:
+                        page.close()
+                    context.report_progress("to_tiff", idx, len(args["pages"]))
+            finally:
+                doc.close()
+
+            single_tiff = fmt == "tiff" and args["multi_page"]
+            outputs = []
+            if single_tiff:
+                frames = [_qimage_to_tiff_raw(img) for _page_no, img in images]
+                filename = args["filename"]
+                out_path = staging / filename
+                _write_multipage_tiff(out_path, frames, args["dpi"], args["compression"])
+                outputs.append(
+                    {"staged_path": str(out_path), "filename": filename, "expected_pages": len(frames)}
+                )
+            else:
+                prefix = Path(args["filename"]).stem
+                for page_no, image in images:
+                    filename = f"{prefix}_p{page_no:03d}.{fmt}"
+                    out_path = staging / filename
+                    if fmt == "tiff":
+                        _write_multipage_tiff(
+                            out_path, [_qimage_to_tiff_raw(image)], args["dpi"], args["compression"]
+                        )
+                    elif not image.save(str(out_path), "BMP"):
+                        raise ToolError(ErrorCode.PDF_UNSUPPORTED_FEATURE, "BMP encoder unavailable")
+                    outputs.append(
+                        {"staged_path": str(out_path), "filename": filename, "expected_pages": None}
+                    )
+            return {
+                "staged_outputs": outputs,
+                "image_count": len(outputs),
+                "page_count": len(images),
+                "dpi": args["dpi"],
+                "format": fmt,
+                "multi_page": single_tiff,
+            }
+
+        if op == "structure_report":
+            import json
+
+            source = args["source"]["path"]
+            reader = pypdf.PdfReader(source, strict=False)
+            if reader.is_encrypted:
+                if not reader.decrypt(args.get("password") or ""):
+                    raise ToolError(
+                        ErrorCode.PDF_ENCRYPTED_PASSWORD_REQUIRED,
+                        "incorrect password or unsupported encryption",
+                    )
+            total_pages = len(reader.pages)
+            meta = {str(k): str(v) for k, v in (reader.metadata or {}).items() if v is not None}
+            encryption = None
+            if reader.is_encrypted:
+                enc = reader.trailer.get("/Encrypt")
+                enc = enc.get_object() if enc is not None and hasattr(enc, "get_object") else enc
+                if isinstance(enc, dict):
+                    v = int(enc.get("/V", 0))
+                    r = int(enc.get("/R", 0))
+                    algorithm = {
+                        5: "AES-256" if r >= 6 else "AES-256 (R5)",
+                        4: "AES-128",
+                        2: "RC4-128" if r >= 3 else "RC4-40",
+                        1: "RC4-40",
+                    }.get(v, f"unknown (V{v}/R{r})")
+                    p = int(enc.get("/P", 0))
+                    encryption = {
+                        "filter": str(enc.get("/Filter", "/Standard")).lstrip("/"),
+                        "algorithm": algorithm,
+                        "V": v,
+                        "R": r,
+                        "key_length_bits": int(enc.get("/Length", 0) or 0),
+                        "permissions_value": p,
+                        "permissions": {
+                            "print": bool(p & 4),
+                            "modify": bool(p & 8),
+                            "extract": bool(p & 16),
+                            "annotate": bool(p & 32),
+                            "fill_forms": bool(p & 256),
+                            "accessibility": bool(p & 512),
+                            "assemble": bool(p & 1024),
+                            "print_high_res": bool(p & 2048),
+                        },
+                        "encrypt_metadata": bool(enc.get("/EncryptMetadata", True)),
+                    }
+            pages = []
+            sizes: dict[str, int] = {}
+            rotations: dict[int, int] = {}
+            link_count = 0
+            for page_no, page in enumerate(reader.pages, start=1):
+                mb = page.mediabox
+                w, h = round(float(mb.width), 2), round(float(mb.height), 2)
+                rot = int(page.get("/Rotate", 0)) % 360
+                sizes[f"{w}x{h}"] = sizes.get(f"{w}x{h}", 0) + 1
+                rotations[rot] = rotations.get(rot, 0) + 1
+                annots = page.get("/Annots")
+                if annots is not None:
+                    annots = annots.get_object() if hasattr(annots, "get_object") else annots
+                    if isinstance(annots, list):
+                        for annot in annots:
+                            a = annot.get_object() if hasattr(annot, "get_object") else annot
+                            if str(a.get("/Subtype", "")).lstrip("/") == "Link":
+                                link_count += 1
+                pages.append({"page": page_no, "width_pt": w, "height_pt": h, "rotation": rot})
+            fonts = _collect_font_info(reader)
+            fields = reader.get_fields() or {}
+            root = reader.trailer.get("/Root")
+            root = root.get_object() if root is not None and hasattr(root, "get_object") else root
+            acroform = root.get("/AcroForm") if isinstance(root, dict) else None
+            acroform = acroform.get_object() if acroform is not None and hasattr(acroform, "get_object") else acroform
+            report = {
+                "source": Path(source).name,
+                "size_bytes": Path(source).stat().st_size,
+                "pdf_version": reader.pdf_header,
+                "object_count": int(reader.trailer.get("/Size", 0)),
+                "page_count": total_pages,
+                "page_sizes_summary": sizes,
+                "page_rotations": rotations,
+                "pages": pages,
+                "metadata": meta,
+                "has_xmp": bool(isinstance(root, dict) and "/Metadata" in root),
+                "encrypted": bool(reader.is_encrypted),
+                "encryption": encryption,
+                "bookmark_count": len(reader.outline),
+                "form_field_count": len(fields),
+                "has_xfa": bool(isinstance(acroform, dict) and "/XFA" in acroform),
+                "attachment_count": len(reader.attachments),
+                "font_count": len(fonts),
+                "non_embedded_fonts": sorted({f["base_font"] for f in fonts if not f["embedded"]}),
+                "fonts": fonts,
+                "link_count": link_count,
+            }
+            filename = args["filename"]
+            out_path = staging / filename
+            out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+            context.report_progress("structure_report", total_pages, total_pages)
+            return {
+                "staged_outputs": [
+                    {"staged_path": str(out_path), "filename": filename, "expected_pages": None}
+                ],
+                "page_count": total_pages,
+                "font_count": len(fonts),
+                "attachment_count": len(reader.attachments),
+                "link_count": link_count,
+                "encrypted": bool(reader.is_encrypted),
+                "encryption_algorithm": encryption["algorithm"] if encryption else None,
+            }
+
+        if op == "hash":
+            import datetime
+            import hashlib
+            import json
+
+            source = args["source"]["path"]
+            digest = hashlib.sha256()
+            with open(source, "rb") as handle:
+                for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            sha = digest.hexdigest()
+            expected = args.get("expected_sha256")
+            match = None if expected is None else (sha == expected)
+            reader = self._open(source)
+            report = {
+                "source": Path(source).name,
+                "sha256": sha,
+                "size_bytes": Path(source).stat().st_size,
+                "pdf_version": reader.pdf_header,
+                "page_count": len(reader.pages),
+                "expected_sha256": expected,
+                "match": match,
+                "integrity": "unchecked" if match is None else ("verified" if match else "mismatch"),
+                "generated_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+            }
+            filename = args["filename"]
+            out_path = staging / filename
+            out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+            context.report_progress("hash", 1, 1)
+            return {
+                "staged_outputs": [
+                    {"staged_path": str(out_path), "filename": filename, "expected_pages": None}
+                ],
+                "sha256": sha,
+                "expected_sha256": expected,
+                "match": match,
+                "integrity": report["integrity"],
+            }
+
+        if op == "cover_image":
+            from PySide6.QtCore import Qt
+            from PySide6.QtGui import QImage
+
+            source = args["source"]["path"]
+            doc = pdfium.PdfDocument(source)
+            try:
+                page = doc[args["page"] - 1]
+                try:
+                    bitmap = page.render(scale=args["dpi"] / 72.0)
+                    data = bytes(bitmap.buffer)
+                    image = QImage(
+                        data, bitmap.width, bitmap.height, bitmap.stride, QImage.Format.Format_BGR888
+                    ).copy()
+                finally:
+                    page.close()
+            finally:
+                doc.close()
+            if args["grayscale"]:
+                image = image.convertToFormat(QImage.Format.Format_Grayscale8)
+            scaled = image.scaledToWidth(int(args["width_px"]), Qt.TransformationMode.SmoothTransformation)
+            filename = args["filename"]
+            out_path = staging / filename
+            fmt = "JPEG" if args["format"] == "jpg" else "PNG"
+            if not scaled.save(str(out_path), fmt, int(args["quality"])):
+                raise ToolError(ErrorCode.PDF_UNSUPPORTED_FEATURE, f"image encoder unavailable: {fmt}")
+            context.report_progress("cover_image", 1, 1)
+            return {
+                "staged_outputs": [
+                    {"staged_path": str(out_path), "filename": filename, "expected_pages": None}
+                ],
+                "width": scaled.width(),
+                "height": scaled.height(),
+                "page": args["page"],
+                "dpi": args["dpi"],
             }
 
         raise ToolError(ErrorCode.PDF_UNSUPPORTED_FEATURE, f"operation not supported: {op}")

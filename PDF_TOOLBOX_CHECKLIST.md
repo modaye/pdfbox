@@ -62,7 +62,7 @@
 | P-21 | 多页拼接为单张长页 | P1 | PyMuPDF | 纵向/横向拼接，间距可调 | [x] |
 | P-22 | 添加页码（位置/格式/起始值/跳过首页） | P1 | PyMuPDF `insert_text` | 支持前缀与奇偶页不同位置 | [x] |
 | P-23 | 添加 Bates 编号（法律编号） | P1 | PyMuPDF | 前缀+递增位数+后缀，批量一致 | [x] |
-| P-24 | 添加页眉/页脚（文字/图片/页码变量） | P1 | PyMuPDF | 支持奇偶页、首页不同 | [ ] |
+| P-24 | 添加页眉/页脚（文字/图片/页码变量） | P1 | PyMuPDF | 支持奇偶页、首页不同 | [~] |
 | P-25 | 自动检测并删除空白页 | P1 | PyMuPDF 内容密度分析 | 阈值可调，预览命中页 | [x] |
 | P-26 | 替换页面（用另一 PDF 的页覆盖） | P1 | pikepdf | 保留目标文档其余结构 | [x] |
 | P-27 | 设置页面标签（Page Labels，如 i,1,2） | P2 | pikepdf | 罗马/阿拉伯/字母编号体系 | [ ] |
@@ -138,7 +138,7 @@
 | C-06 | PDF → Markdown | P1 | MinerU / Marker / pymupdf4llm | 标题、列表、表格、图片链接 | [ ] |
 | C-07 | PDF → HTML | P1 | PyMuPDF `get_text("html")` / Docling | 保留基本样式与图片 | [ ] |
 | C-08 | PDF → JPG / PNG / WebP（逐页） | P0 | PyMuPDF `get_pixmap` | DPI 可调，批量导出 ZIP | [x] |
-| C-09 | PDF → TIFF / BMP | P1 | PyMuPDF + Pillow | 支持多页 TIFF | [ ] |
+| C-09 | PDF → TIFF / BMP | P1 | PyMuPDF + Pillow | 支持多页 TIFF | [x] |
 | C-10 | PDF → SVG / EPS / PS | P2 | PyMuPDF `get_svg_image` / 外部工具 | 矢量路径保留 | [ ] |
 | C-11 | PDF → CSV / JSON（结构化提取） | P1 | MinerU / Marker / Docling | 输出带页码与块坐标 | [ ] |
 | C-12 | PDF → PDF/A（1b/2b/3b 归档） | P2 | Ghostscript / 商业引擎 | 转换后通过 PDF/A 校验 | [ ] |
@@ -229,7 +229,7 @@
 | S-05 | 文字水印 / 图片水印（归入 E-04 共用） | P0 | PyMuPDF | 支持透明度与平铺 | [x] |
 | S-06 | 永久涂黑（归入 A-06 共用） | P0 | PyMuPDF | 底层对象真正移除 | [ ] |
 | S-07 | Sanitize 清理（JS/嵌入文件/URI/操作/隐藏内容） | P1 | pikepdf / qpdf | 清理后无可执行脚本与附件 | [x] |
-| S-08 | 加密方式检测与报告（RC4/AES-128/AES-256） | P1 | pikepdf | 显示加密算法与权限位 | [ ] |
+| S-08 | 加密方式检测与报告（RC4/AES-128/AES-256） | P1 | pikepdf | 显示加密算法与权限位 | [~] |
 | S-09 | 绘制/图片/文字签名（视觉签名，归入 A-11） | P0 | QML + PyMuPDF | 可复用签名库 | [ ] |
 | S-10 | 证书数字签名（PAdES B-B / B-T / B-LT / B-LTA） | P1 | 商业 SDK / Darkline / PDFBox | 支持 PKCS#12、PEM、系统证书库 | [ ] |
 | S-11 | PKCS#11 / USB Key 硬件签名 | P2 | 商业 SDK / Darkline | 识别设备与 PIN 输入 | [ ] |
@@ -242,7 +242,7 @@
 | S-18 | 批量加密 / 批量解密 | P1 | 任务系统 | 统一密码或按文件命名规则 | [ ] |
 | S-19 | 敏感信息扫描（关键词/正则/元数据） | P2 | PyMuPDF | 报告疑似敏感内容位置 | [x] |
 | S-20 | 清理 XMP / 文档信息 / 修订记录 | P1 | pikepdf | 一键去痕 | [x] |
-| S-21 | 文件哈希（SHA-256）与完整性校验 | P1 | Python hashlib | 显示并支持复制 | [ ] |
+| S-21 | 文件哈希（SHA-256）与完整性校验 | P1 | Python hashlib | 显示并支持复制 | [x] |
 | S-22 | 安全审计日志（谁在何时执行了什么操作） | P2 | SQLite | 可导出 CSV/JSON | [ ] |
 
 ## F｜表单（16）
@@ -272,7 +272,7 @@
 |---|---|---|---|---|---|
 | M-01 | 查看文档信息（标题/作者/主题/关键词/创建修改日期/生成器） | P0 | pypdf `PdfReader.metadata` | 字段完整可读 | [x] |
 | M-02 | 编辑文档信息（XMP 与 Info 字典） | P1 | pikepdf / PyMuPDF | 保存后重新打开一致 | [~] |
-| M-03 | 全量结构报告（版本/字体/页面尺寸/权限/加密/对象数/附件） | P1 | pikepdf + PyMuPDF | 可导出 JSON/HTML 报告 | [ ] |
+| M-03 | 全量结构报告（版本/字体/页面尺寸/权限/加密/对象数/附件） | P1 | pikepdf + PyMuPDF | 可导出 JSON/HTML 报告 | [x] |
 | M-04 | 字体清单与嵌入状态 | P1 | PyMuPDF `get_fonts` | 标注未嵌入字体 | [x] |
 | M-05 | 书签/目录查看与跳转（复用 V-04） | P0 | PyMuPDF `get_toc` | 层级正确 | [ ] |
 | M-06 | 书签编辑（新增/重命名/嵌套/排序/删除/设置目标） | P1 | PyMuPDF `set_toc` | 修改后跳转准确 | [ ] |
@@ -286,7 +286,7 @@
 | M-14 | 自动按文件名/标题重命名文件 | P1 | Python | 批量预览新名称 | [ ] |
 | M-15 | 导出结构清单（页/书签/注释/表单/字体 JSON） | P2 | Python | 供自动化使用 | [ ] |
 | M-16 | 清理元数据 / 去痕（复用 S-20） | P1 | pikepdf | 一键清理 | [x] |
-| M-17 | 文档缩略图与封面预览生成 | P1 | PyMuPDF | 用于文件列表展示 | [ ] |
+| M-17 | 文档缩略图与封面预览生成 | P1 | PyMuPDF | 用于文件列表展示 | [x] |
 | M-18 | 批量读取/写入自定义 XMP 属性 | P2 | pikepdf | 组织元数据规范 | [ ] |
 
 ## Q｜校验、修复与标准合规（14）
@@ -301,7 +301,7 @@
 | Q-06 | Tagged PDF 结构树查看 | P2 | pikepdf | 显示结构元素与阅读顺序 | [ ] |
 | Q-07 | 字体缺失/未嵌入检查 | P1 | PyMuPDF | 列出问题页与字体名 | [ ] |
 | Q-08 | 图像分辨率与色彩空间检查（CMYK/RGB） | P2 | PyMuPDF | 标记低 DPI 图片 | [ ] |
-| Q-09 | 加密与权限合规检查 | P1 | pikepdf | 输出权限矩阵 | [ ] |
+| Q-09 | 加密与权限合规检查 | P1 | pikepdf | 输出权限矩阵 | [~] |
 | Q-10 | 数字签名完整性校验（复用 S-13） | P1 | 签名引擎 | 篡改立即报警 | [ ] |
 | Q-11 | 线性化检查 | P2 | qpdf `--check-linearization` | 输出是否可 Web 快速浏览 | [ ] |
 | Q-12 | 大文件/多页完整性批量巡检 | P2 | 任务系统 | 生成批量质检 CSV | [ ] |

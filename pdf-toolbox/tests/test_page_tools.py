@@ -175,7 +175,7 @@ def test_duplicate_pages_at_specified_position(sample_pdf: Path, tmp_path: Path)
 
 def test_all_tools_share_catalog_refs_and_operations():
     registry = build_registry()
-    assert len(registry.list()) == 45
+    assert len(registry.list()) == 50
     ids = {t.id for t in registry.list()}
     assert ids == {
         "pdf.inspect", "pdf.split", "pdf.merge", "pdf.extract",
@@ -190,8 +190,9 @@ def test_all_tools_share_catalog_refs_and_operations():
         "pdf.filter_pages", "pdf.scan_sensitive", "pdf.compress_preset",
         "pdf.extract_images", "pdf.sanitize", "pdf.stitch", "pdf.replace_pages",
         "pdf.extract_attachments", "pdf.add_attachments", "pdf.list_fonts",
+        "pdf.header_footer", "pdf.to_tiff", "pdf.structure_report", "pdf.hash", "pdf.cover_image",
     }
-    # Forty-two distinct Operations back forty-five tools (Tool != Operation != Engine)
+    # Forty-seven distinct Operations back fifty tools (Tool != Operation != Engine)
     operations = {next(iter(t.requirements.operations)) for t in registry.list()}
     assert operations == {
         "inspect", "split_pages", "select_pages", "merge_documents", "rotate_pages",
@@ -203,4 +204,5 @@ def test_all_tools_share_catalog_refs_and_operations():
         "booklet", "bates", "remove_blank_pages", "filter_pages", "scan_sensitive",
         "compress_preset", "extract_images", "sanitize", "stitch", "replace_pages",
         "extract_attachments", "add_attachments", "list_fonts",
+        "header_footer", "to_tiff", "structure_report", "hash", "cover_image",
     }
