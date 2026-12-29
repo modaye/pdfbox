@@ -144,7 +144,7 @@
 | C-12 | PDF → PDF/A（1b/2b/3b 归档） | P2 | Ghostscript / 商业引擎 | 转换后通过 PDF/A 校验 | [ ] |
 | C-13 | PDF → PDF/X（印前） | P2 | Ghostscript / 商业引擎 | 通过 Preflight | [ ] |
 | C-14 | PDF → EPUB / RTF | P2 | pandoc / Calibre | 基本内容可读 | [ ] |
-| C-15 | 提取全部内嵌图片 → ZIP | P1 | PyMuPDF `get_images` | 去重、按页命名、原格式导出 | [ ] |
+| C-15 | 提取全部内嵌图片 → ZIP | P1 | PyMuPDF `get_images` | 去重、按页命名、原格式导出 | [x] |
 | C-16 | 提取内嵌字体/附件 | P2 | pikepdf | 列出并导出 | [ ] |
 | C-17 | 按页/按书签分章导出 | P1 | pikepdf | 命名规则可配置 | [ ] |
 | C-18 | 导出为可搜索 PDF（OCR 副本） | P1 | ocrmypdf | 保留原外观叠加文字层 | [ ] |
@@ -159,7 +159,7 @@
 | I-02 | Excel (XLS/XLSX) → PDF | P0 | LibreOffice | 多工作表、打印区域、分页 | [ ] |
 | I-03 | PowerPoint (PPT/PPTX) → PDF | P0 | LibreOffice | 每页幻灯片对应一页 | [ ] |
 | I-04 | 图片 (JPG/PNG/WebP/BMP) → PDF | P0 | PyMuPDF / Pillow | 多图合并、边距、方向、页大小 | [x] |
-| I-05 | TIFF 多页 → PDF | P1 | Pillow / PyMuPDF | 每帧一页 | [ ] |
+| I-05 | TIFF 多页 → PDF | P1 | Pillow / PyMuPDF | 每帧一页 | [x] |
 | I-06 | SVG / EPS / PS → PDF | P1 | PyMuPDF / Ghostscript | 矢量保留 | [ ] |
 | I-07 | HTML / URL → PDF | P1 | WeasyPrint / Chromium headless | 支持 CSS、页眉页脚、超时控制 | [ ] |
 | I-08 | Markdown / LaTeX → PDF | P1 | pandoc / WeasyPrint / XeLaTeX | 中文与公式支持 | [ ] |
@@ -208,7 +208,7 @@
 | Z-05 | 移除未使用资源与悬空对象 | P1 | qpdf `--optimize=3` / pikepdf | 结构完整性校验通过 | [ ] |
 | Z-06 | 线性化（Fast Web View） | P1 | qpdf `--linearize` | 检查线性化标志 | [ ] |
 | Z-07 | 透明层展平（降低渲染开销） | P1 | Ghostscript | 外观基本一致 | [ ] |
-| Z-08 | 压缩预设（邮件/网页/打印/归档） | P1 | 参数组合 | 一键应用，显示预估体积 | [ ] |
+| Z-08 | 压缩预设（邮件/网页/打印/归档） | P1 | 参数组合 | 一键应用，显示预估体积 | [x] |
 | Z-09 | 压缩前后体积与质量对比报告 | P1 | Python | 页数、图片数、大小对比 | [ ] |
 | Z-10 | 批量压缩与阈值控制（仅压缩超过 N MB） | P1 | 任务系统 | 跳过已达标文件 | [ ] |
 | Z-11 | 增量保存清理（去除修订历史） | P2 | pikepdf / qpdf | 重写为完整文件 | [ ] |
@@ -228,7 +228,7 @@
 | S-04 | 修改/清除权限密码 | P1 | pikepdf | 保留打开密码可单独修改 | [ ] |
 | S-05 | 文字水印 / 图片水印（归入 E-04 共用） | P0 | PyMuPDF | 支持透明度与平铺 | [x] |
 | S-06 | 永久涂黑（归入 A-06 共用） | P0 | PyMuPDF | 底层对象真正移除 | [ ] |
-| S-07 | Sanitize 清理（JS/嵌入文件/URI/操作/隐藏内容） | P1 | pikepdf / qpdf | 清理后无可执行脚本与附件 | [ ] |
+| S-07 | Sanitize 清理（JS/嵌入文件/URI/操作/隐藏内容） | P1 | pikepdf / qpdf | 清理后无可执行脚本与附件 | [x] |
 | S-08 | 加密方式检测与报告（RC4/AES-128/AES-256） | P1 | pikepdf | 显示加密算法与权限位 | [ ] |
 | S-09 | 绘制/图片/文字签名（视觉签名，归入 A-11） | P0 | QML + PyMuPDF | 可复用签名库 | [ ] |
 | S-10 | 证书数字签名（PAdES B-B / B-T / B-LT / B-LTA） | P1 | 商业 SDK / Darkline / PDFBox | 支持 PKCS#12、PEM、系统证书库 | [ ] |
@@ -241,7 +241,7 @@
 | S-17 | 加密策略预设（标准/高安全/仅权限） | P2 | Python | 组织级统一配置 | [ ] |
 | S-18 | 批量加密 / 批量解密 | P1 | 任务系统 | 统一密码或按文件命名规则 | [ ] |
 | S-19 | 敏感信息扫描（关键词/正则/元数据） | P2 | PyMuPDF | 报告疑似敏感内容位置 | [x] |
-| S-20 | 清理 XMP / 文档信息 / 修订记录 | P1 | pikepdf | 一键去痕 | [ ] |
+| S-20 | 清理 XMP / 文档信息 / 修订记录 | P1 | pikepdf | 一键去痕 | [x] |
 | S-21 | 文件哈希（SHA-256）与完整性校验 | P1 | Python hashlib | 显示并支持复制 | [ ] |
 | S-22 | 安全审计日志（谁在何时执行了什么操作） | P2 | SQLite | 可导出 CSV/JSON | [ ] |
 
@@ -285,7 +285,7 @@
 | M-13 | 页面标签（Page Labels）设置（复用 P-27） | P2 | pikepdf | 与页码显示一致 | [ ] |
 | M-14 | 自动按文件名/标题重命名文件 | P1 | Python | 批量预览新名称 | [ ] |
 | M-15 | 导出结构清单（页/书签/注释/表单/字体 JSON） | P2 | Python | 供自动化使用 | [ ] |
-| M-16 | 清理元数据 / 去痕（复用 S-20） | P1 | pikepdf | 一键清理 | [ ] |
+| M-16 | 清理元数据 / 去痕（复用 S-20） | P1 | pikepdf | 一键清理 | [x] |
 | M-17 | 文档缩略图与封面预览生成 | P1 | PyMuPDF | 用于文件列表展示 | [ ] |
 | M-18 | 批量读取/写入自定义 XMP 属性 | P2 | pikepdf | 组织元数据规范 | [ ] |
 

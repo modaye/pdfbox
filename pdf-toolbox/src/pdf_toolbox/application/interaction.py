@@ -328,6 +328,21 @@ PROFILES: dict[str, InteractionProfile] = {
         output_mode="report",
         result_presentation="report",
     ),
+    "pdf.compress_preset": _p(
+        "simple_form",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.extract_images": _p(
+        "conversion",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
+    "pdf.sanitize": _p(
+        "security_workflow",
+        document_view="single",
+        preview_mode="document_summary",
+    ),
 }
 
 

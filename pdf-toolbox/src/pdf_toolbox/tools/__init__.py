@@ -11,10 +11,12 @@ from pdf_toolbox.tools import (
     pdf_booklet,
     pdf_compress_lossless,
     pdf_compress_lossy,
+    pdf_compress_preset,
     pdf_crop,
     pdf_delete_pages,
     pdf_duplicate,
     pdf_extract,
+    pdf_extract_images,
     pdf_extract_text,
     pdf_decrypt,
     pdf_encrypt,
@@ -31,6 +33,7 @@ from pdf_toolbox.tools import (
     pdf_reorder,
     pdf_resize,
     pdf_rotate,
+    pdf_sanitize,
     pdf_scan_sensitive,
     pdf_set_metadata,
     pdf_split,
@@ -81,6 +84,9 @@ TOOLS = (
     pdf_remove_blank_pages.TOOL,
     pdf_filter_pages.TOOL,
     pdf_scan_sensitive.TOOL,
+    pdf_compress_preset.TOOL,
+    pdf_extract_images.TOOL,
+    pdf_sanitize.TOOL,
 )
 
 

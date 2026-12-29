@@ -32,6 +32,7 @@ _MEDIA_TYPES = {
     ".jpeg": "image/jpeg",
     ".webp": "image/webp",
     ".json": "application/json",
+    ".zip": "application/zip",
 }
 
 
