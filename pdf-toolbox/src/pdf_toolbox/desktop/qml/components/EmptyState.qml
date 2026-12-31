@@ -14,32 +14,31 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         width: 44
         height: 44
-        radius: width / 2
+        radius: Theme.radiusSm
         color: Theme.surfaceAlt
-        border.width: 1
-        border.color: Theme.border
-        Label {
+        Icon {
             anchors.centerIn: parent
-            text: root.glyph
-            font.pixelSize: 18
-            font.weight: Font.DemiBold
-            color: Theme.textMuted
+            source: Qt.resolvedUrl("../icons/" + Theme.categoryIcon(root.glyph))
+            size: 22
+            color: Theme.stone
         }
     }
     Label {
         Layout.alignment: Qt.AlignHCenter
         text: root.title
-        font.pixelSize: Theme.fontSm
+        font.family: Theme.displayFont
+        font.pixelSize: Theme.fontMd
         font.weight: Font.DemiBold
-        color: Theme.textSecondary
+        color: Theme.inkSecondary
     }
     Label {
         Layout.alignment: Qt.AlignHCenter
-        Layout.maximumWidth: 240
+        Layout.maximumWidth: 280
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
         text: root.hint
-        font.pixelSize: Theme.fontXs
-        color: Theme.textMuted
+        font.family: Theme.bodyFont
+        font.pixelSize: Theme.fontSm
+        color: Theme.stoneDark
     }
 }

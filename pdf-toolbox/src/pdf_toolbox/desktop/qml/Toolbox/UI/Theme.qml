@@ -1,84 +1,137 @@
 pragma Singleton
 import QtQuick
 
+// Paper & Ink — a typographic workspace for local document work.
+// Palette follows Anthropic brand styling: warm paper, dark ink, clay accent.
 QtObject {
-    // Neutral workspace surfaces: warm white panels over a quiet cool canvas.
-    readonly property color bg: "#F3F5F8"
-    readonly property color canvas: "#E9EDF3"
+    // Core surfaces
+    readonly property color paper: "#FAF9F5"
+    readonly property color canvas: "#F0EEE7"
     readonly property color surface: "#FFFFFF"
-    readonly property color surfaceAlt: "#F8FAFC"
-    readonly property color surfaceHover: "#F1F5F9"
-    readonly property color border: "#E7EBF0"
-    readonly property color borderStrong: "#D6DDE6"
-    readonly property color text: "#17212F"
-    readonly property color textSecondary: "#526071"
-    readonly property color textMuted: "#7B8795"
-    readonly property color accent: "#315ECA"
-    readonly property color accentHover: "#244EAF"
-    readonly property color accentSoft: "#EDF3FF"
-    readonly property color accentBorder: "#C9D8FA"
-    readonly property color success: "#167653"
-    readonly property color successSoft: "#EAF6F0"
-    readonly property color warning: "#A65A14"
-    readonly property color warningSoft: "#FFF4E8"
-    readonly property color danger: "#B42318"
-    readonly property color dangerSoft: "#FDEDEC"
+    readonly property color surfaceAlt: "#F5F3ED"
+    readonly property color surfaceHover: "#F7EFEA"
+    readonly property color rule: "#E8E6DC"
+    readonly property color ruleStrong: "#D4D0C5"
+    readonly property color ink: "#141413"
+    readonly property color inkSecondary: "#4C4A45"
+    readonly property color stone: "#B0AEA5"
+    readonly property color stoneDark: "#7A776F"
+
+    // Brand accents
+    readonly property color clay: "#D97757"
+    readonly property color clayHover: "#C26142"
+    readonly property color claySoft: "#F9EDE7"
+    readonly property color clayBorder: "#E8C0AF"
+    readonly property color slate: "#6A9BCC"
+    readonly property color slateSoft: "#ECF3F9"
+    readonly property color moss: "#788C5D"
+    readonly property color mossSoft: "#EEF2E8"
+    readonly property color rust: "#B4432A"
+    readonly property color rustSoft: "#FBECE7"
+
+    // Semantic aliases
+    readonly property color bg: paper
+    readonly property color border: rule
+    readonly property color borderStrong: ruleStrong
+    readonly property color text: ink
+    readonly property color textSecondary: inkSecondary
+    readonly property color textMuted: stoneDark
+    readonly property color accent: clay
+    readonly property color accentHover: clayHover
+    readonly property color accentSoft: claySoft
+    readonly property color accentBorder: clayBorder
+    readonly property color success: moss
+    readonly property color successSoft: mossSoft
+    readonly property color warning: clayHover
+    readonly property color warningSoft: claySoft
+    readonly property color danger: rust
+    readonly property color dangerSoft: rustSoft
+
+    // Typography — QML font.family takes a single family; Poppins/Lora are not
+    // installed on this Windows host, so we use installed faces with the same
+    // geometric sans / editorial serif contrast (Chinese falls back to YaHei).
+    readonly property string displayFont: "Bahnschrift"
+    readonly property string bodyFont: "Cambria"
+    readonly property string uiFont: "Segoe UI"
+    readonly property string fontFamily: uiFont
 
     readonly property int fontXs: 11
-    readonly property int fontSm: 13
-    readonly property int fontMd: 14
-    readonly property int fontLg: 16
+    readonly property int fontSm: 12
+    readonly property int fontMd: 13
+    readonly property int fontLg: 15
     readonly property int fontXl: 20
-    readonly property string fontFamily: "Segoe UI, Microsoft YaHei UI, Microsoft YaHei, sans-serif"
+    readonly property int fontHero: 30
 
+    // Rhythm
     readonly property int spaceXxs: 2
     readonly property int spaceXs: 4
     readonly property int spaceSm: 8
     readonly property int spaceMd: 12
     readonly property int spaceLg: 16
-    readonly property int spaceXl: 20
-    readonly property int spaceXxl: 26
+    readonly property int spaceXl: 22
+    readonly property int spaceXxl: 30
+    readonly property int spacePage: 36
 
-    readonly property int radiusXs: 4
-    readonly property int radiusSm: 6
-    readonly property int radiusMd: 8
-    readonly property int radiusLg: 10
+    // Restrained radii — structure comes from alignment and rules, not rounded boxes
+    readonly property int radiusXs: 2
+    readonly property int radiusSm: 4
+    readonly property int radiusMd: 6
+    readonly property int radiusLg: 8
     readonly property int radiusPill: 999
 
-    readonly property int headerHeight: 54
-    readonly property int footerHeight: 26
-    readonly property int panelPadding: 16
-    readonly property int spacing: 8
-    readonly property int radius: 8
+    readonly property int headerHeight: 60
+    readonly property int footerHeight: 28
+    readonly property int panelPadding: 24
+    readonly property int spacing: 12
+    readonly property int radius: 6
+    readonly property int railWidth: 76
 
     function riskColor(level) {
-        if (level === "high" || level === "critical") return danger
-        if (level === "medium") return warning
-        return success
+        if (level === "high" || level === "critical") return rust
+        if (level === "medium") return clayHover
+        return moss
     }
     function riskSoftColor(level) {
-        if (level === "high" || level === "critical") return dangerSoft
-        if (level === "medium") return warningSoft
-        return successSoft
+        if (level === "high" || level === "critical") return rustSoft
+        if (level === "medium") return claySoft
+        return mossSoft
     }
     function riskLabel(level) {
         if (level === "critical") return "严重风险"
         if (level === "high") return "高风险"
-        if (level === "medium") return "中风险"
-        return "低风险"
+        if (level === "medium") return "需确认"
+        return ""
     }
-    function categoryGlyph(category) {
+    function categoryIcon(category) {
         switch (category) {
-        case "页面与文件": return "页"
-        case "文本与转换": return "文"
-        case "压缩与优化": return "压"
-        case "检查与修复": return "检"
-        case "安全与权限": return "安"
-        case "表单": return "表"
-        case "OCR": return "识"
-        case "批注与标记": return "注"
-        case "元数据": return "元"
-        default: return "PDF"
+        case "页面与文件": return "cat-pages.svg"
+        case "文本与转换": return "cat-text.svg"
+        case "压缩与优化": return "cat-compress.svg"
+        case "检查与修复": return "cat-inspect.svg"
+        case "安全与权限": return "cat-lock.svg"
+        case "表单": return "cat-form.svg"
+        case "OCR": return "cat-ocr.svg"
+        case "批注与标记": return "cat-annotate.svg"
+        case "元数据": return "cat-meta.svg"
+        default: return "cat-tool.svg"
         }
+    }
+    function toolIcon(toolId, category) {
+        var id = String(toolId || "")
+        if (id.indexOf("compress") >= 0 || id.indexOf("sanitize") >= 0) return "cat-compress.svg"
+        if (id.indexOf("encrypt") >= 0 || id.indexOf("decrypt") >= 0 || id.indexOf("scan_sensitive") >= 0) return "cat-lock.svg"
+        if (id.indexOf("header_footer") >= 0 || id.indexOf("bates") >= 0 || id.indexOf("add_text") >= 0
+            || id.indexOf("extract_text") >= 0 || id.indexOf("watermark") >= 0 || id.indexOf("add_page_numbers") >= 0) return "cat-text.svg"
+        if (id.indexOf("to_images") >= 0 || id.indexOf("from_images") >= 0 || id.indexOf("to_tiff") >= 0
+            || id.indexOf("extract_images") >= 0 || id.indexOf("cover_image") >= 0) return "cat-annotate.svg"
+        if (id.indexOf("inspect") >= 0 || id.indexOf("structure_report") >= 0 || id.indexOf("list_fonts") >= 0
+            || id.indexOf("hash") >= 0 || id.indexOf("validate") >= 0) return "cat-inspect.svg"
+        if (id.indexOf("merge") >= 0 || id.indexOf("interleave") >= 0 || id.indexOf("stitch") >= 0) return "merge.svg"
+        if (id.indexOf("split") >= 0 || id.indexOf("booklet") >= 0) return "split.svg"
+        if (id.indexOf("rotate") >= 0 || id.indexOf("crop") >= 0 || id.indexOf("resize") >= 0) return "rotate.svg"
+        if (id.indexOf("fill_form") >= 0 || id.indexOf("flatten_form") >= 0) return "cat-form.svg"
+        if (id.indexOf("metadata") >= 0 || id.indexOf("attachments") >= 0) return "cat-meta.svg"
+        if (id.indexOf("ocr") >= 0) return "cat-ocr.svg"
+        return categoryIcon(category)
     }
 }

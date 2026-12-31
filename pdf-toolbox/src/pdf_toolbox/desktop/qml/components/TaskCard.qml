@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Toolbox.UI 1.0
 import "."
 
+// A quiet task row separated by hairlines, not a boxed card.
 Rectangle {
     id: root
     property string toolId: ""
@@ -21,22 +22,18 @@ Rectangle {
         return id
     }
 
-    readonly property color statusColor: {
-        if (root.status === "succeeded") return Theme.success
-        if (root.status === "failed") return Theme.danger
-        return Theme.accent
-    }
-    readonly property color statusSoft: {
-        if (root.status === "succeeded") return Theme.successSoft
-        if (root.status === "failed") return Theme.dangerSoft
-        return Theme.accentSoft
-    }
+    readonly property color statusColor: root.status === "succeeded" ? Theme.moss
+                                         : (root.status === "failed" ? Theme.rust : Theme.clay)
 
-    color: Theme.surfaceAlt
-    radius: Theme.radiusMd
-    border.width: 1
-    border.color: Theme.border
-    implicitHeight: content.implicitHeight + (compact ? Theme.spaceSm : Theme.spaceMd) * 2
+    color: "transparent"
+    implicitHeight: content.implicitHeight + (compact ? Theme.spaceMd : Theme.spaceLg)
+
+    Rectangle {
+        anchors.bottom: parent.bottom
+        width: parent.width
+        height: 1
+        color: Theme.rule
+    }
 
     ColumnLayout {
         id: content
@@ -48,35 +45,27 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: Theme.spaceSm
+            spacing: Theme.spaceMd
 
             Rectangle {
-                Layout.preferredWidth: 30
-                Layout.preferredHeight: 30
+                width: 8
+                height: 8
+                radius: 4
                 Layout.alignment: Qt.AlignTop
-                radius: Theme.radiusMd
-                color: root.statusSoft
-                Icon {
-                    anchors.centerIn: parent
-                    source: root.status === "failed"
-                            ? Qt.resolvedUrl("../icons/inspect.svg")
-                            : (root.status === "succeeded"
-                               ? Qt.resolvedUrl("../icons/check-circle.svg")
-                               : Qt.resolvedUrl("../icons/clock.svg"))
-                    size: 15
-                    color: root.statusColor
-                }
+                Layout.topMargin: 6
+                color: root.statusColor
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 1
+                spacing: 2
                 Label {
                     Layout.fillWidth: true
                     text: root.displayTitle(root.toolId)
-                    font.pixelSize: Theme.fontSm
+                    font.family: Theme.uiFont
+                    font.pixelSize: Theme.fontMd
                     font.weight: Font.DemiBold
-                    color: Theme.text
+                    color: Theme.ink
                     elide: Text.ElideRight
                 }
                 Label {
@@ -84,38 +73,34 @@ Rectangle {
                     visible: root.detail.length > 0
                     text: root.detail
                     font.pixelSize: Theme.fontXs
-                    color: Theme.textMuted
+                    color: Theme.stoneDark
                     wrapMode: Text.WordWrap
-                    maximumLineCount: root.compact ? 2 : 4
+                    maximumLineCount: root.compact ? 1 : 3
                     elide: Text.ElideRight
                 }
             }
 
-            StatusPill {
-                status: root.status
-                Layout.alignment: Qt.AlignTop
-            }
+            StatusPill { status: root.status; Layout.alignment: Qt.AlignTop }
         }
 
         Flow {
             id: artifactFlow
             Layout.fillWidth: true
-            Layout.leftMargin: 38
-            spacing: Theme.spaceXs
+            Layout.leftMargin: 20
+            spacing: Theme.spaceLg
             visible: artifacts.length > 0
             property var artifacts: {
-                try {
-                    return JSON.parse(root.artifactsJson || "[]")
-                } catch (e) {
-                    return []
-                }
+                try { return JSON.parse(root.artifactsJson || "[]") } catch (e) { return [] }
             }
             Repeater {
                 model: artifactFlow.artifacts
-                delegate: Button {
+                delegate: ToolButton {
                     text: "打开 " + modelData.name
-                    flat: true
                     font.pixelSize: Theme.fontXs
+                    icon.source: Qt.resolvedUrl("../icons/file-text.svg")
+                    icon.color: Theme.clay
+                    icon.width: 14
+                    icon.height: 14
                     onClicked: app.openDocument(modelData.path)
                 }
             }

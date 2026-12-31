@@ -14,39 +14,42 @@ ItemDelegate {
     property bool selected: false
 
     width: ListView.view ? ListView.view.width : implicitWidth
-    implicitHeight: 68
-    leftPadding: Theme.spaceSm
-    rightPadding: Theme.spaceSm
-    topPadding: 7
-    bottomPadding: 7
+    implicitHeight: 66
+    leftPadding: 0
+    rightPadding: 0
+    topPadding: 0
+    bottomPadding: 0
     hoverEnabled: true
 
     background: Rectangle {
-        radius: Theme.radiusMd
-        color: root.selected ? Theme.accentSoft : (root.hovered ? Theme.surfaceHover : "transparent")
-        border.width: root.selected ? 1 : 0
-        border.color: root.selected ? Theme.accentBorder : "transparent"
+        color: root.selected ? Theme.claySoft : (root.hovered ? Theme.surfaceHover : "transparent")
         Behavior on color { ColorAnimation { duration: 100 } }
+
+        Rectangle {
+            visible: root.selected
+            anchors.left: parent.left
+            width: 3
+            height: parent.height
+            color: Theme.clay
+        }
     }
 
     contentItem: RowLayout {
-        spacing: Theme.spaceSm
+        Layout.leftMargin: Theme.spaceMd
+        Layout.rightMargin: Theme.spaceMd
+        spacing: Theme.spaceMd
 
         Rectangle {
             Layout.preferredWidth: 34
             Layout.preferredHeight: 34
             Layout.alignment: Qt.AlignVCenter
-            radius: Theme.radiusMd
+            radius: Theme.radiusSm
             color: root.selected ? Theme.surface : Theme.surfaceAlt
-            border.width: 1
-            border.color: Theme.border
-
-            Label {
+            Icon {
                 anchors.centerIn: parent
-                text: Theme.categoryGlyph(root.category)
-                font.pixelSize: Theme.fontMd
-                font.weight: Font.DemiBold
-                color: root.selected ? Theme.accent : Theme.textSecondary
+                source: Qt.resolvedUrl("../icons/" + Theme.toolIcon(root.toolId, root.category))
+                size: 18
+                color: root.selected ? Theme.clay : Theme.inkSecondary
             }
         }
 
@@ -57,41 +60,44 @@ ItemDelegate {
             Label {
                 Layout.fillWidth: true
                 text: root.title
-                font.pixelSize: Theme.fontSm
-                font.weight: Font.DemiBold
-                color: Theme.text
+                font.family: Theme.uiFont
+                font.pixelSize: Theme.fontMd
+                font.weight: root.selected ? Font.DemiBold : Font.Medium
+                color: root.selected ? Theme.ink : Theme.ink
                 elide: Text.ElideRight
             }
 
             Label {
                 Layout.fillWidth: true
                 text: root.subtitle
+                font.family: Theme.uiFont
                 font.pixelSize: Theme.fontXs
-                color: Theme.textMuted
+                color: Theme.stoneDark
                 elide: Text.ElideRight
                 maximumLineCount: 1
             }
-
-            Label {
-                visible: root.selected
-                text: root.category
-                font.pixelSize: 9
-                color: Theme.accent
-            }
         }
 
-        RiskChip {
+        Item {
             visible: root.risk === "high" || root.risk === "critical" || root.risk === "medium"
-            level: root.risk
-            compact: true
+            Layout.preferredWidth: 14
+            Layout.preferredHeight: 14
             Layout.alignment: Qt.AlignVCenter
-        }
-
-        Label {
-            visible: root.selected
-            text: "›"
-            font.pixelSize: 19
-            color: Theme.accent
+            Rectangle {
+                anchors.centerIn: parent
+                width: 6
+                height: 6
+                radius: 3
+                color: Theme.riskColor(root.risk)
+            }
+            ToolTip.text: Theme.riskLabel(root.risk)
+            ToolTip.visible: riskMouse.containsMouse
+            MouseArea {
+                id: riskMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+            }
         }
     }
 }

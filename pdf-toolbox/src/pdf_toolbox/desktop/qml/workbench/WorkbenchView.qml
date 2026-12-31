@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Material
 import QtQuick.Controls
 import QtQuick.Layouts
 import Toolbox.UI 1.0
@@ -7,7 +6,7 @@ import "../components"
 
 Rectangle {
     id: root
-    color: Theme.bg
+    color: Theme.paper
 
     signal pickFileRequested()
     signal openToolRequested(string toolId)
@@ -45,153 +44,156 @@ Rectangle {
 
             ColumnLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.spaceXxl
-                Layout.rightMargin: Theme.spaceXxl
-                Layout.topMargin: Theme.spaceXl
-                Layout.bottomMargin: Theme.spaceLg
-                spacing: Theme.spaceXxs
+                Layout.leftMargin: Theme.spacePage
+                Layout.rightMargin: Theme.spacePage
+                Layout.topMargin: Theme.spaceXxl
+                Layout.bottomMargin: Theme.spaceXl
+                spacing: Theme.spaceXs
 
                 Label {
                     text: "工作台"
-                    font.pixelSize: 24
-                    font.weight: Font.DemiBold
-                    color: Theme.text
+                    font.family: Theme.displayFont
+                    font.pixelSize: Theme.fontHero
+                    font.weight: Font.Bold
+                    color: Theme.ink
                 }
                 Label {
                     text: "本地优先 · 离线可用 · 文件只在本机处理"
-                    font.pixelSize: Theme.fontSm
-                    color: Theme.textMuted
+                    font.family: Theme.bodyFont
+                    font.pixelSize: Theme.fontMd
+                    color: Theme.stoneDark
                 }
             }
 
-            // ---- Drop / open zone ----
+            // ---- Paper entry ----
             Rectangle {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.spaceXxl
-                Layout.rightMargin: Theme.spaceXxl
-                Layout.bottomMargin: Theme.spaceLg
-                implicitHeight: 116
-                radius: Theme.radiusLg
+                Layout.leftMargin: Theme.spacePage
+                Layout.rightMargin: Theme.spacePage
+                Layout.bottomMargin: Theme.spacePage
+                implicitHeight: 112
                 color: Theme.surface
                 border.width: 1
-                border.color: dropMouse.containsMouse ? Theme.accentBorder : Theme.border
+                border.color: Theme.ruleStrong
+
+                Rectangle {
+                    anchors.left: parent.left
+                    width: 3
+                    height: parent.height
+                    color: app.pdf.documentPath.length > 0 ? Theme.moss : Theme.clay
+                }
 
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: Theme.spaceXl
                     anchors.rightMargin: Theme.spaceXl
-                    spacing: Theme.spaceLg
+                    spacing: Theme.spaceXl
 
                     Rectangle {
-                        width: 52
-                        height: 52
-                        radius: 14
-                        color: Theme.accentSoft
+                        width: 48
+                        height: 48
+                        radius: Theme.radiusSm
+                        color: Theme.claySoft
                         Icon {
                             anchors.centerIn: parent
                             source: Qt.resolvedUrl("../icons/file-text.svg")
-                            size: 24
-                            color: Theme.accent
+                            size: 22
+                            color: Theme.clay
                         }
                     }
 
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: Theme.spaceXxs
+                        spacing: 3
                         Label {
-                            text: app.pdf.documentPath.length > 0 ? "已打开文档" : "打开或拖入 PDF 开始"
+                            text: app.pdf.documentPath.length > 0 ? "当前文档" : "打开或拖入 PDF 开始"
+                            font.family: Theme.displayFont
                             font.pixelSize: Theme.fontLg
                             font.weight: Font.DemiBold
-                            color: Theme.text
+                            color: Theme.ink
                         }
                         Label {
                             Layout.fillWidth: true
                             text: app.pdf.documentPath.length > 0
                                   ? (app.pdf.title || app.pdf.documentPath)
                                   : "把文件拖到窗口任意位置，或点击右侧按钮选择本地文件"
-                            font.pixelSize: Theme.fontSm
-                            color: Theme.textSecondary
+                            font.pixelSize: Theme.fontMd
+                            color: Theme.inkSecondary
                             elide: Text.ElideMiddle
                         }
                         Label {
                             visible: app.pdf.documentPath.length > 0
                             text: app.pdf.documentPath
                             font.pixelSize: Theme.fontXs
-                            color: Theme.textMuted
+                            color: Theme.stoneDark
                             elide: Text.ElideMiddle
                             Layout.fillWidth: true
                         }
                     }
 
-                    Button {
+                    AppButton {
                         visible: app.pdf.documentPath.length > 0
-                        flat: true
+                        variant: "quiet"
                         text: "继续查看"
                         onClicked: root.openDocumentRequested(app.pdf.documentPath)
                     }
 
-                    Button {
-                        text: "打开 PDF"
-                        highlighted: true
+                    AppButton {
+                        variant: "primary"
+                        text: app.pdf.documentPath.length > 0 ? "换一个文件" : "打开 PDF"
                         onClicked: root.pickFileRequested()
                     }
                 }
-
-                MouseArea {
-                    id: dropMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    acceptedButtons: Qt.NoButton
-                }
             }
 
-            // ---- Quick actions ----
+            // ---- Quick actions as a typographic directory ----
             SectionCard {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.spaceXxl
-                Layout.rightMargin: Theme.spaceXxl
-                Layout.bottomMargin: Theme.spaceLg
+                Layout.leftMargin: Theme.spacePage
+                Layout.rightMargin: Theme.spacePage
+                Layout.bottomMargin: Theme.spaceXxl
                 title: "常用操作"
-                subtitle: "选择一个任务快速开始"
-                icon: Qt.resolvedUrl("../icons/tools.svg")
+                subtitle: "按任务快速开始，不会修改源文件"
 
                 GridLayout {
                     Layout.fillWidth: true
-                    Layout.topMargin: Theme.spaceXs
+                    Layout.topMargin: Theme.spaceSm
                     columns: 3
-                    columnSpacing: Theme.spaceMd
-                    rowSpacing: Theme.spaceMd
+                    columnSpacing: Theme.spaceLg
+                    rowSpacing: 0
 
                     Repeater {
                         model: root.quickTools
                         delegate: Rectangle {
                             Layout.fillWidth: true
-                            Layout.preferredHeight: 76
-                            radius: Theme.radiusMd
-                            color: quickMouse.containsMouse ? Theme.accentSoft : Theme.surfaceAlt
-                            border.width: 1
-                            border.color: quickMouse.containsMouse ? Theme.accentBorder : Theme.border
-                            Behavior on color { ColorAnimation { duration: 90 } }
+                            Layout.preferredHeight: 70
+                            color: quickMouse.containsMouse ? Theme.surfaceHover : "transparent"
+
+                            Rectangle {
+                                anchors.top: parent.top
+                                width: parent.width
+                                height: 1
+                                color: Theme.rule
+                            }
+                            Rectangle {
+                                anchors.bottom: parent.bottom
+                                width: parent.width
+                                height: 1
+                                color: Theme.rule
+                            }
 
                             RowLayout {
                                 anchors.fill: parent
-                                anchors.leftMargin: Theme.spaceMd
-                                anchors.rightMargin: Theme.spaceMd
+                                anchors.leftMargin: Theme.spaceSm
+                                anchors.rightMargin: Theme.spaceSm
                                 spacing: Theme.spaceMd
 
-                                Rectangle {
-                                    width: 36
-                                    height: 36
-                                    radius: 10
-                                    color: quickMouse.containsMouse ? Theme.surface : Theme.surface
-                                    border.width: 1
-                                    border.color: quickMouse.containsMouse ? Theme.accentBorder : Theme.border
-                                    Icon {
-                                        anchors.centerIn: parent
-                                        source: Qt.resolvedUrl("../icons/" + modelData.icon)
-                                        size: 18
-                                        color: Theme.accent
-                                    }
+                                Icon {
+                                    Layout.preferredWidth: 20
+                                    Layout.preferredHeight: 20
+                                    source: Qt.resolvedUrl("../icons/" + modelData.icon)
+                                    size: 20
+                                    color: quickMouse.containsMouse ? Theme.clay : Theme.inkSecondary
                                 }
 
                                 ColumnLayout {
@@ -200,24 +202,25 @@ Rectangle {
                                     Label {
                                         Layout.fillWidth: true
                                         text: root.toolTitle(modelData.id)
-                                        font.pixelSize: Theme.fontSm
+                                        font.pixelSize: Theme.fontMd
                                         font.weight: Font.DemiBold
-                                        color: Theme.text
+                                        color: Theme.ink
                                         elide: Text.ElideRight
                                     }
                                     Label {
                                         Layout.fillWidth: true
                                         text: modelData.hint
                                         font.pixelSize: Theme.fontXs
-                                        color: Theme.textMuted
+                                        color: Theme.stoneDark
                                         elide: Text.ElideRight
                                     }
                                 }
 
-                                Icon {
-                                    source: Qt.resolvedUrl("../icons/chevron-right.svg")
-                                    size: 16
-                                    color: quickMouse.containsMouse ? Theme.accent : Theme.borderStrong
+                                Label {
+                                    visible: quickMouse.containsMouse
+                                    text: "›"
+                                    font.pixelSize: 18
+                                    color: Theme.clay
                                 }
                             }
 
@@ -236,17 +239,16 @@ Rectangle {
             // ---- Recent documents ----
             SectionCard {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.spaceXxl
-                Layout.rightMargin: Theme.spaceXxl
-                Layout.bottomMargin: Theme.spaceLg
+                Layout.leftMargin: Theme.spacePage
+                Layout.rightMargin: Theme.spacePage
+                Layout.bottomMargin: Theme.spaceXxl
                 title: "最近文档"
                 subtitle: "本次会话打开过的文件"
-                icon: Qt.resolvedUrl("../icons/folder.svg")
 
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.topMargin: Theme.spaceXs
-                    spacing: Theme.spaceSm
+                    spacing: 0
                     visible: app.recent.count > 0
 
                     Repeater {
@@ -254,32 +256,26 @@ Rectangle {
                         delegate: Rectangle {
                             visible: index < 5
                             Layout.fillWidth: true
-                            Layout.preferredHeight: visible ? 58 : 0
-                            radius: Theme.radiusMd
-                            color: recentMouse.containsMouse ? Theme.accentSoft : Theme.surfaceAlt
-                            border.width: 1
-                            border.color: recentMouse.containsMouse ? Theme.accentBorder : Theme.border
-                            Behavior on color { ColorAnimation { duration: 90 } }
+                            Layout.preferredHeight: visible ? 54 : 0
+                            color: recentMouse.containsMouse ? Theme.surfaceHover : "transparent"
+
+                            Rectangle {
+                                anchors.bottom: parent.bottom
+                                width: parent.width
+                                height: 1
+                                color: Theme.rule
+                            }
 
                             RowLayout {
                                 anchors.fill: parent
-                                anchors.leftMargin: Theme.spaceMd
-                                anchors.rightMargin: Theme.spaceMd
+                                anchors.leftMargin: Theme.spaceSm
+                                anchors.rightMargin: Theme.spaceSm
                                 spacing: Theme.spaceMd
 
-                                Rectangle {
-                                    width: 32
-                                    height: 32
-                                    radius: 9
-                                    color: Theme.surface
-                                    border.width: 1
-                                    border.color: Theme.border
-                                    Icon {
-                                        anchors.centerIn: parent
-                                        source: Qt.resolvedUrl("../icons/file-text.svg")
-                                        size: 16
-                                        color: Theme.accent
-                                    }
+                                Icon {
+                                    source: Qt.resolvedUrl("../icons/file-text.svg")
+                                    size: 18
+                                    color: recentMouse.containsMouse ? Theme.clay : Theme.stoneDark
                                 }
                                 ColumnLayout {
                                     Layout.fillWidth: true
@@ -287,23 +283,24 @@ Rectangle {
                                     Label {
                                         Layout.fillWidth: true
                                         text: model.title
-                                        font.pixelSize: Theme.fontSm
-                                        font.weight: Font.DemiBold
-                                        color: Theme.text
+                                        font.pixelSize: Theme.fontMd
+                                        font.weight: Font.Medium
+                                        color: Theme.ink
                                         elide: Text.ElideMiddle
                                     }
                                     Label {
                                         Layout.fillWidth: true
                                         text: model.directory
                                         font.pixelSize: Theme.fontXs
-                                        color: Theme.textMuted
+                                        color: Theme.stoneDark
                                         elide: Text.ElideMiddle
                                     }
                                 }
-                                Icon {
-                                    source: Qt.resolvedUrl("../icons/chevron-right.svg")
-                                    size: 16
-                                    color: recentMouse.containsMouse ? Theme.accent : Theme.borderStrong
+                                Label {
+                                    visible: recentMouse.containsMouse
+                                    text: "›"
+                                    font.pixelSize: 18
+                                    color: Theme.clay
                                 }
                             }
 
@@ -323,7 +320,7 @@ Rectangle {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Theme.spaceMd
                     Layout.bottomMargin: Theme.spaceMd
-                    glyph: "文"
+                    glyph: "页面与文件"
                     title: "还没有打开过文档"
                     hint: "打开或拖入 PDF 后，这里会保留本次会话的访问记录"
                 }
@@ -332,19 +329,18 @@ Rectangle {
             // ---- Recent tasks ----
             SectionCard {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.spaceXxl
-                Layout.rightMargin: Theme.spaceXxl
-                Layout.bottomMargin: Theme.spaceXxl
+                Layout.leftMargin: Theme.spacePage
+                Layout.rightMargin: Theme.spacePage
+                Layout.bottomMargin: Theme.spacePage
                 title: "最近任务"
                 subtitle: app.tasks.runningCount > 0
-                          ? app.tasks.runningCount + " 个运行中"
+                          ? app.tasks.runningCount + " 个进行中"
                           : app.tasks.tasks.count + " 条记录"
-                icon: Qt.resolvedUrl("../icons/clock.svg")
 
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.topMargin: Theme.spaceXs
-                    spacing: Theme.spaceSm
+                    spacing: 0
                     visible: app.tasks.tasks.count > 0
 
                     Repeater {
@@ -367,14 +363,14 @@ Rectangle {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Theme.spaceMd
                     Layout.bottomMargin: Theme.spaceMd
-                    glyph: "任"
+                    glyph: "检查与修复"
                     title: "还没有任务记录"
                     hint: "运行任意工具后，进度与产物会出现在这里"
                 }
 
-                Button {
-                    Layout.fillWidth: true
-                    flat: true
+                AppButton {
+                    Layout.topMargin: Theme.spaceSm
+                    variant: "quiet"
                     text: "查看全部任务"
                     onClicked: root.openAllTasksRequested()
                 }

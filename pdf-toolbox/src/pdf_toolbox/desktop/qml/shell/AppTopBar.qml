@@ -7,7 +7,7 @@ import "../components"
 Rectangle {
     id: root
     height: Theme.headerHeight
-    color: Theme.surface
+    color: Theme.paper
 
     property string docTitle: ""
     property bool hasDocument: false
@@ -20,26 +20,26 @@ Rectangle {
         anchors.bottom: parent.bottom
         width: parent.width
         height: 1
-        color: Theme.border
+        color: Theme.rule
     }
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Theme.spaceLg
-        anchors.rightMargin: Theme.spaceLg
-        spacing: Theme.spaceMd
+        anchors.leftMargin: Theme.spaceXl
+        anchors.rightMargin: Theme.spaceXl
+        spacing: Theme.spaceLg
 
+        // Brand mark — a clay seal beside a typographic wordmark
         Rectangle {
             Layout.preferredWidth: 30
             Layout.preferredHeight: 30
-            radius: 8
-            color: Theme.accent
-            Label {
+            radius: Theme.radiusSm
+            color: Theme.clay
+            Icon {
                 anchors.centerIn: parent
-                text: "PDF"
-                font.pixelSize: 9
-                font.weight: Font.Bold
-                color: "#FFFFFF"
+                source: Qt.resolvedUrl("../icons/file-text.svg")
+                size: 17
+                color: Theme.surface
             }
         }
 
@@ -47,41 +47,54 @@ Rectangle {
             spacing: 0
             Label {
                 text: "PDF Toolbox"
-                font.pixelSize: Theme.fontMd
-                font.weight: Font.DemiBold
-                color: Theme.text
+                font.family: Theme.displayFont
+                font.pixelSize: 16
+                font.weight: Font.Bold
+                color: Theme.ink
             }
             Label {
                 text: "本地文档工作台"
                 font.pixelSize: 10
-                color: Theme.textMuted
+                color: Theme.stoneDark
             }
         }
 
         Rectangle {
             Layout.preferredWidth: 1
-            Layout.preferredHeight: 24
-            color: Theme.border
+            Layout.preferredHeight: 26
+            color: Theme.ruleStrong
         }
 
-        Label {
+        ColumnLayout {
             Layout.fillWidth: true
-            text: root.hasDocument ? root.docTitle : "欢迎使用 PDF Toolbox"
-            font.pixelSize: Theme.fontSm
-            color: root.hasDocument ? Theme.textSecondary : Theme.textMuted
-            elide: Text.ElideMiddle
+            spacing: 1
+            Label {
+                Layout.fillWidth: true
+                text: root.hasDocument ? root.docTitle : "打开或拖入 PDF，所有处理都在本机完成"
+                font.family: root.hasDocument ? Theme.uiFont : Theme.bodyFont
+                font.pixelSize: Theme.fontMd
+                font.weight: root.hasDocument ? Font.Medium : Font.Normal
+                color: root.hasDocument ? Theme.inkSecondary : Theme.stoneDark
+                elide: Text.ElideMiddle
+            }
+            Label {
+                visible: root.hasDocument && app.pdf.pageCount > 0
+                text: app.pdf.pageCount + " 页 · 本地文件"
+                font.pixelSize: 10
+                color: Theme.stone
+            }
         }
 
-        Button {
+        AppButton {
             visible: root.runningCount > 0
-            flat: true
-            text: root.runningCount + " 个任务运行中"
+            variant: "quiet"
+            text: root.runningCount + " 个任务进行中"
             onClicked: root.openTasksRequested()
         }
 
-        Button {
+        AppButton {
+            variant: "primary"
             text: "打开 PDF"
-            highlighted: true
             onClicked: root.pickFileRequested()
         }
     }

@@ -2,25 +2,27 @@ import QtQuick
 import QtQuick.Controls
 import Toolbox.UI 1.0
 
-Rectangle {
+Row {
     id: root
     property string level: "low"
     property bool compact: false
 
     readonly property color tone: Theme.riskColor(level)
-    readonly property color softTone: Theme.riskSoftColor(level)
 
     visible: level === "medium" || level === "high" || level === "critical"
-    implicitWidth: label.implicitWidth + (compact ? 12 : 16)
-    implicitHeight: compact ? 19 : 22
-    radius: Theme.radiusPill
-    color: softTone
+    spacing: 5
 
+    Rectangle {
+        anchors.verticalCenter: parent.verticalCenter
+        width: 6
+        height: 6
+        radius: 3
+        color: root.tone
+    }
     Label {
-        id: label
-        anchors.centerIn: parent
+        anchors.verticalCenter: parent.verticalCenter
         text: Theme.riskLabel(root.level)
-        font.pixelSize: compact ? 9 : Theme.fontXs
+        font.pixelSize: compact ? 10 : Theme.fontXs
         color: root.tone
     }
 }

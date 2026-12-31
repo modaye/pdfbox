@@ -14,11 +14,26 @@ ApplicationWindow {
     minimumWidth: 1024
     minimumHeight: 640
     title: "PDF Toolbox · 本地离线工具箱"
-    color: Theme.bg
+    color: Theme.paper
+    font.family: Theme.uiFont
+    font.pixelSize: Theme.fontMd
 
     Material.theme: Material.Light
-    Material.accent: Theme.accent
-    Material.primary: Theme.accent
+    Material.primary: Theme.ink
+    Material.accent: Theme.clay
+    Material.background: Theme.paper
+    Material.elevation: 0
+
+    palette.text: Theme.ink
+    palette.windowText: Theme.ink
+    palette.buttonText: Theme.ink
+    palette.base: Theme.surface
+    palette.window: Theme.paper
+    palette.button: Theme.surface
+    palette.highlight: Theme.clay
+    palette.highlightedText: Theme.surface
+    palette.mid: Theme.rule
+    palette.dark: Theme.inkSecondary
 
     AppShell {
         id: shell

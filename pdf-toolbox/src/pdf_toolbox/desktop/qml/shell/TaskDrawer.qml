@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Material
 import QtQuick.Controls
 import QtQuick.Layouts
 import Toolbox.UI 1.0
@@ -19,12 +18,12 @@ Drawer {
     signal openAllTasksRequested()
 
     background: Rectangle {
-        color: Theme.surface
+        color: Theme.paper
         Rectangle {
             anchors.left: parent.left
             width: 1
             height: parent.height
-            color: Theme.border
+            color: Theme.ruleStrong
         }
     }
 
@@ -34,27 +33,30 @@ Drawer {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: Theme.spaceLg
-            Layout.rightMargin: Theme.spaceSm
-            Layout.topMargin: Theme.spaceMd
+            Layout.leftMargin: Theme.spaceXl
+            Layout.rightMargin: Theme.spaceMd
+            Layout.topMargin: Theme.spaceLg
             Layout.bottomMargin: Theme.spaceMd
             spacing: Theme.spaceSm
 
             Label {
-                text: "任务"
+                text: "任务记录"
+                font.family: Theme.displayFont
                 font.pixelSize: 18
                 font.weight: Font.DemiBold
-                color: Theme.text
+                color: Theme.ink
             }
             Label {
                 Layout.fillWidth: true
-                text: app.tasks.runningCount > 0 ? app.tasks.runningCount + " 个运行中" : app.tasks.tasks.count + " 条记录"
+                text: app.tasks.runningCount > 0 ? app.tasks.runningCount + " 个进行中" : app.tasks.tasks.count + " 条"
                 font.pixelSize: Theme.fontXs
-                color: app.tasks.runningCount > 0 ? Theme.accent : Theme.textMuted
+                color: app.tasks.runningCount > 0 ? Theme.clay : Theme.stoneDark
             }
             ToolButton {
-                text: "×"
-                font.pixelSize: 18
+                icon.source: Qt.resolvedUrl("../icons/close.svg")
+                icon.color: Theme.stoneDark
+                icon.width: 16
+                icon.height: 16
                 onClicked: root.close()
             }
         }
@@ -62,21 +64,21 @@ Drawer {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: Theme.border
+            color: Theme.rule
         }
 
         ListView {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            topMargin: Theme.spaceMd
-            bottomMargin: Theme.spaceMd
-            spacing: Theme.spaceSm
+            topMargin: Theme.spaceSm
+            bottomMargin: Theme.spaceSm
+            spacing: 0
             model: app.tasks.tasks
             ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
             delegate: TaskCard {
-                width: ListView.view.width - Theme.spaceLg * 2
-                x: Theme.spaceLg
+                width: ListView.view.width - Theme.spaceXl * 2
+                x: Theme.spaceXl
                 compact: true
                 toolId: model.toolId
                 status: model.status
@@ -89,9 +91,9 @@ Drawer {
             visible: app.tasks.tasks.count === 0
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: Theme.spaceXxl
-            glyph: "任"
+            glyph: "任务"
             title: "还没有任务记录"
-            hint: "运行工具后，进度与结果会显示在这里"
+            hint: "运行工具后，进度与产物会汇总在这里"
         }
         Item {
             Layout.fillHeight: true
@@ -101,15 +103,15 @@ Drawer {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: Theme.border
+            color: Theme.rule
         }
 
         RowLayout {
             Layout.fillWidth: true
             Layout.margins: Theme.spaceMd
-            Button {
+            AppButton {
                 Layout.fillWidth: true
-                flat: true
+                variant: "quiet"
                 text: "查看全部任务"
                 onClicked: {
                     root.close()

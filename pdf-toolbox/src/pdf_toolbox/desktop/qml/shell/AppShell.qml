@@ -12,7 +12,7 @@ import "../components"
 Rectangle {
     id: root
     objectName: "appShell"
-    color: Theme.bg
+    color: Theme.paper
 
     readonly property string currentView: app.view
     property string statusText: "就绪 · 本地离线模式"
@@ -80,6 +80,15 @@ Rectangle {
         app.form.setField("images", JSON.stringify(items))
     }
 
+    Shortcut {
+        sequences: ["Ctrl+K"]
+        context: Qt.ApplicationShortcut
+        onActivated: {
+            app.setView("tools")
+            toolLibrary.focusSearch()
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
@@ -102,9 +111,8 @@ Rectangle {
 
             NavigationRail {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 68
-                currentView: root.currentView
                 runningCount: app.tasks.runningCount
+                currentView: root.currentView
                 onNavigate: function(view) { root.navigate(view) }
             }
 
@@ -123,18 +131,23 @@ Rectangle {
                 ReaderView { }
 
                 Rectangle {
-                    color: Theme.bg
-
+                    color: Theme.paper
                     RowLayout {
                         anchors.fill: parent
-                        anchors.margins: Theme.spaceMd
-                        spacing: Theme.spaceMd
+                        spacing: 0
 
                         ToolLibrary {
+                            id: toolLibrary
                             Layout.fillHeight: true
-                            Layout.preferredWidth: 304
+                            Layout.preferredWidth: 300
                             Layout.minimumWidth: 260
-                            Layout.maximumWidth: 344
+                            Layout.maximumWidth: 340
+                        }
+
+                        Rectangle {
+                            Layout.preferredWidth: 1
+                            Layout.fillHeight: true
+                            color: Theme.rule
                         }
 
                         OperationWorkspace {
@@ -156,45 +169,45 @@ Rectangle {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: Theme.footerHeight
-            color: Theme.surface
+            color: Theme.paper
 
             Rectangle {
                 anchors.top: parent.top
                 width: parent.width
                 height: 1
-                color: Theme.border
+                color: Theme.rule
             }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: Theme.spaceMd
-                anchors.rightMargin: Theme.spaceMd
+                anchors.leftMargin: Theme.spaceXl
+                anchors.rightMargin: Theme.spaceXl
                 spacing: Theme.spaceSm
 
                 Rectangle {
-                    width: 6
-                    height: 6
-                    radius: 3
-                    color: app.pdf.errorString.length > 0 ? Theme.danger : Theme.success
+                    width: 5
+                    height: 5
+                    radius: 2.5
+                    color: app.pdf.errorString.length > 0 ? Theme.rust : Theme.moss
                 }
                 Label {
                     Layout.fillWidth: true
                     text: app.pdf.errorString.length > 0 ? app.pdf.errorString : root.statusText
-                    font.pixelSize: Theme.fontXs
-                    color: app.pdf.errorString.length > 0 ? Theme.danger : Theme.textMuted
+                    font.pixelSize: 10
+                    color: app.pdf.errorString.length > 0 ? Theme.rust : Theme.stoneDark
                     elide: Text.ElideRight
                 }
                 Label {
                     text: app.pdf.pageCount > 0
-                          ? "第 " + (app.pdf.currentPage + 1) + " / " + app.pdf.pageCount + " 页"
+                          ? app.pdf.currentPage + 1 + " / " + app.pdf.pageCount + " 页"
                           : "未打开文档"
-                    font.pixelSize: Theme.fontXs
-                    color: Theme.textMuted
+                    font.pixelSize: 10
+                    color: Theme.stoneDark
                 }
                 Label {
-                    text: "离线可用"
-                    font.pixelSize: Theme.fontXs
-                    color: Theme.textMuted
+                    text: "本地离线"
+                    font.pixelSize: 10
+                    color: Theme.stone
                 }
             }
         }

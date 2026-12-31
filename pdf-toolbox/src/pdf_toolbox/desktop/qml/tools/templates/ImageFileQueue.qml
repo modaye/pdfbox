@@ -75,28 +75,31 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: Theme.spaceSm
+            spacing: Theme.spaceMd
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 2
+                spacing: 3
                 Label {
                     text: "图片队列"
-                    font.pixelSize: Theme.fontMd
+                    font.family: Theme.displayFont
+                    font.pixelSize: 16
                     font.weight: Font.DemiBold
-                    color: Theme.text
+                    color: Theme.ink
                 }
                 Label {
+                    Layout.fillWidth: true
                     text: "按列表顺序生成 PDF 页面；可一次添加多张图片，再调整顺序。"
-                    font.pixelSize: Theme.fontXs
-                    color: Theme.textMuted
+                    font.family: Theme.bodyFont
+                    font.pixelSize: 12
+                    color: Theme.stoneDark
                     wrapMode: Text.WordWrap
                 }
             }
 
-            Button {
+            AppButton {
+                variant: "primary"
                 text: "添加图片"
-                highlighted: true
                 onClicked: fileDialog.open()
             }
         }
@@ -105,48 +108,47 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: 150
-            radius: Theme.radiusMd
             color: Theme.canvas
             border.width: 1
-            border.color: Theme.border
+            border.color: Theme.rule
 
             ListView {
                 id: imageList
                 anchors.fill: parent
                 anchors.margins: Theme.spaceSm
                 clip: true
-                spacing: Theme.spaceXs
+                spacing: 0
                 model: root.imageItems
                 ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
                 delegate: Rectangle {
                     width: ListView.view.width
                     height: 72
-                    radius: Theme.radiusSm
                     color: Theme.surface
                     border.width: 1
-                    border.color: Theme.border
+                    border.color: Theme.rule
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: Theme.spaceSm
-                        anchors.rightMargin: Theme.spaceXs
-                        spacing: Theme.spaceSm
+                        anchors.leftMargin: Theme.spaceMd
+                        anchors.rightMargin: Theme.spaceSm
+                        spacing: Theme.spaceMd
 
                         Label {
-                            text: index + 1 < 10 ? "0" + (index + 1) : String(index + 1)
-                            font.pixelSize: Theme.fontXs
-                            font.weight: Font.DemiBold
-                            color: Theme.textMuted
+                            text: String(index + 1)
+                            font.family: Theme.displayFont
+                            font.pixelSize: Theme.fontMd
+                            font.weight: Font.Bold
+                            color: Theme.clay
                         }
 
                         Rectangle {
-                            Layout.preferredWidth: 48
-                            Layout.preferredHeight: 54
+                            Layout.preferredWidth: 44
+                            Layout.preferredHeight: 50
                             radius: Theme.radiusXs
                             color: Theme.surfaceAlt
                             border.width: 1
-                            border.color: Theme.border
+                            border.color: Theme.rule
                             clip: true
 
                             Image {
@@ -168,16 +170,16 @@ Rectangle {
                                     var path = String(modelData)
                                     return path.substring(Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1)
                                 }
-                                font.pixelSize: Theme.fontSm
+                                font.pixelSize: Theme.fontMd
                                 font.weight: Font.DemiBold
-                                color: Theme.text
+                                color: Theme.ink
                                 elide: Text.ElideMiddle
                             }
                             Label {
                                 Layout.fillWidth: true
                                 text: String(modelData)
                                 font.pixelSize: Theme.fontXs
-                                color: Theme.textMuted
+                                color: Theme.stoneDark
                                 elide: Text.ElideMiddle
                             }
                         }
@@ -193,7 +195,10 @@ Rectangle {
                             onClicked: root.moveItem(index, 1)
                         }
                         ToolButton {
-                            text: "×"
+                            icon.source: Qt.resolvedUrl("../../icons/close.svg")
+                            icon.color: Theme.stoneDark
+                            icon.width: 14
+                            icon.height: 14
                             onClicked: root.removeAt(index)
                         }
                     }
@@ -203,7 +208,7 @@ Rectangle {
             EmptyState {
                 anchors.centerIn: parent
                 visible: root.imageItems.length === 0
-                glyph: "图"
+                glyph: "文本与转换"
                 title: "添加要转换的图片"
                 hint: "支持 PNG、JPG、WebP 和 BMP。图片顺序就是最终 PDF 的页面顺序。"
             }
@@ -215,11 +220,11 @@ Rectangle {
                 Layout.fillWidth: true
                 text: root.imageItems.length + " 张图片"
                 font.pixelSize: Theme.fontXs
-                color: root.imageItems.length > 0 ? Theme.success : Theme.textMuted
+                color: root.imageItems.length > 0 ? Theme.moss : Theme.stoneDark
             }
-            Button {
+            AppButton {
+                variant: "quiet"
                 text: "清空"
-                flat: true
                 enabled: root.imageItems.length > 0
                 onClicked: {
                     root.imageItems = []
@@ -231,7 +236,7 @@ Rectangle {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: Theme.border
+            color: Theme.ruleStrong
         }
 
         SimpleForm {

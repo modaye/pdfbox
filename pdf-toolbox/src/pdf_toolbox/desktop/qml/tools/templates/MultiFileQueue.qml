@@ -91,76 +91,78 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: Theme.spaceSm
+            spacing: Theme.spaceMd
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 2
+                spacing: 3
                 Label {
                     text: "合并顺序"
-                    font.pixelSize: Theme.fontMd
+                    font.family: Theme.displayFont
+                    font.pixelSize: 16
                     font.weight: Font.DemiBold
-                    color: Theme.text
+                    color: Theme.ink
                 }
                 Label {
+                    Layout.fillWidth: true
                     text: "每个文件可单独设置页码范围；留空表示使用全部页面。可调整合并顺序。"
-                    font.pixelSize: Theme.fontXs
-                    color: Theme.textMuted
+                    font.family: Theme.bodyFont
+                    font.pixelSize: 12
+                    color: Theme.stoneDark
                 }
             }
-            Button {
+            AppButton {
+                variant: "primary"
                 text: "添加 PDF"
-                highlighted: true
                 onClicked: fileDialog.open()
             }
         }
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.max(136, Math.min(340, 100 * Math.max(1, root.fileItems.length) + 24))
-            radius: Theme.radiusMd
+            Layout.preferredHeight: Math.max(136, Math.min(340, 96 * Math.max(1, root.fileItems.length) + 16))
             color: Theme.canvas
             border.width: 1
-            border.color: Theme.border
+            border.color: Theme.rule
 
             ListView {
                 anchors.fill: parent
                 anchors.margins: Theme.spaceSm
                 clip: true
-                spacing: Theme.spaceXs
+                spacing: 0
                 model: root.fileItems
                 ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
                 delegate: Rectangle {
                     width: ListView.view.width
-                    height: 88
-                    radius: Theme.radiusSm
+                    height: 92
                     color: Theme.surface
                     border.width: 1
-                    border.color: Theme.border
+                    border.color: Theme.rule
 
                     ColumnLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: Theme.spaceSm
-                        anchors.rightMargin: Theme.spaceXs
-                        anchors.topMargin: Theme.spaceXs
-                        anchors.bottomMargin: Theme.spaceXs
-                        spacing: 2
+                        anchors.leftMargin: Theme.spaceMd
+                        anchors.rightMargin: Theme.spaceSm
+                        anchors.topMargin: Theme.spaceSm
+                        anchors.bottomMargin: Theme.spaceSm
+                        spacing: 4
 
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: Theme.spaceSm
 
                             Label {
-                                text: index + 1 < 10 ? "0" + (index + 1) : String(index + 1)
-                                font.pixelSize: Theme.fontXs
-                                font.weight: Font.DemiBold
-                                color: Theme.textMuted
+                                text: String(index + 1)
+                                font.family: Theme.displayFont
+                                font.pixelSize: Theme.fontMd
+                                font.weight: Font.Bold
+                                color: Theme.clay
                             }
                             Icon {
                                 source: Qt.resolvedUrl("../../icons/file-text.svg")
-                                color: Theme.danger
-                                size: 18
+                                color: Theme.rust
+                                size: 17
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -171,16 +173,16 @@ Rectangle {
                                         var path = modelData.source.path
                                         return path.substring(Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\\\")) + 1)
                                     }
-                                    font.pixelSize: Theme.fontSm
+                                    font.pixelSize: Theme.fontMd
                                     font.weight: Font.DemiBold
-                                    color: Theme.text
+                                    color: Theme.ink
                                     elide: Text.ElideMiddle
                                 }
                                 Label {
                                     Layout.fillWidth: true
                                     text: modelData.source.path
                                     font.pixelSize: Theme.fontXs
-                                    color: Theme.textMuted
+                                    color: Theme.stoneDark
                                     elide: Text.ElideMiddle
                                 }
                             }
@@ -195,23 +197,32 @@ Rectangle {
                                 onClicked: root.moveItem(index, 1)
                             }
                             ToolButton {
-                                text: "×"
+                                icon.source: Qt.resolvedUrl("../../icons/close.svg")
+                                icon.color: Theme.stoneDark
+                                icon.width: 14
+                                icon.height: 14
                                 onClicked: root.removeAt(index)
                             }
                         }
 
                         TextField {
                             Layout.fillWidth: true
-                            Layout.leftMargin: 34
-                            implicitHeight: 28
+                            Layout.leftMargin: 24
+                            implicitHeight: 30
                             font.pixelSize: Theme.fontXs
-                            leftPadding: 8
-                            rightPadding: 8
-                            topPadding: 3
-                            bottomPadding: 3
+                            leftPadding: 10
+                            rightPadding: 10
+                            topPadding: 4
+                            bottomPadding: 4
                             placeholderText: "页码范围，例如 1-3,5；留空为全部"
                             text: modelData.ranges || ""
                             onEditingFinished: root.setRange(index, text)
+                            background: Rectangle {
+                                radius: Theme.radiusXs
+                                color: Theme.paper
+                                border.width: parent.activeFocus ? 1.5 : 1
+                                border.color: parent.activeFocus ? Theme.clay : Theme.rule
+                            }
                         }
                     }
                 }
@@ -220,7 +231,7 @@ Rectangle {
             EmptyState {
                 anchors.centerIn: parent
                 visible: root.fileItems.length === 0
-                glyph: "＋"
+                glyph: "页面与文件"
                 title: "添加要合并的文件"
                 hint: "至少需要两个 PDF。添加后可调整顺序，也可以移除不需要的文件。"
             }
@@ -230,13 +241,13 @@ Rectangle {
             Layout.fillWidth: true
             text: root.fileItems.length + " 个文件 · " + (root.fileItems.length >= 2 ? "已满足合并条件" : "至少添加 2 个文件")
             font.pixelSize: Theme.fontXs
-            color: root.fileItems.length >= 2 ? Theme.success : Theme.textMuted
+            color: root.fileItems.length >= 2 ? Theme.moss : Theme.stoneDark
         }
 
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: Theme.border
+            color: Theme.ruleStrong
         }
 
         SimpleForm {

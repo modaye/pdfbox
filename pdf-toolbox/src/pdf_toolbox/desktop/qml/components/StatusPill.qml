@@ -2,28 +2,29 @@ import QtQuick
 import QtQuick.Controls
 import Toolbox.UI 1.0
 
-Rectangle {
+Row {
     id: root
     property string status: ""
 
-    readonly property string label: status === "running" ? "运行中"
+    readonly property string label: status === "running" ? "进行中"
                                   : (status === "succeeded" ? "已完成"
                                   : (status === "failed" ? "失败" : status))
-    readonly property color fg: status === "failed" ? Theme.danger
-                                : (status === "running" ? Theme.accent : Theme.success)
-    readonly property color bg: status === "failed" ? Theme.dangerSoft
-                                : (status === "running" ? Theme.accentSoft : Theme.successSoft)
+    readonly property color fg: status === "failed" ? Theme.rust
+                                : (status === "running" ? Theme.clay : Theme.moss)
 
-    color: bg
-    radius: Theme.radiusPill
-    implicitWidth: pill.implicitWidth + 14
-    implicitHeight: 20
+    spacing: 5
 
+    Rectangle {
+        anchors.verticalCenter: parent.verticalCenter
+        width: 6
+        height: 6
+        radius: 3
+        color: root.fg
+    }
     Label {
-        id: pill
-        anchors.centerIn: parent
+        anchors.verticalCenter: parent.verticalCenter
         text: root.label
-        font.pixelSize: 10
+        font.pixelSize: Theme.fontXs
         font.weight: Font.Medium
         color: root.fg
     }

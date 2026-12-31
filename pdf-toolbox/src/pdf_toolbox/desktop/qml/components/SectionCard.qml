@@ -3,65 +3,60 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Toolbox.UI 1.0
 
+// Editorial section: a rule, a display heading, and continuous content.
+// No outer card border — hierarchy comes from typography and whitespace.
 Rectangle {
     id: root
     property string title: ""
     property string subtitle: ""
     property string icon: ""
-    property int padding: Theme.spaceXl
+    property int padding: Theme.spaceLg
     default property alias content: body.data
     property alias headerActions: actionRow.data
 
-    color: Theme.surface
-    radius: Theme.radiusLg
-    border.width: 1
-    border.color: Theme.border
-    implicitHeight: layout.implicitHeight + padding * 2
+    color: "transparent"
+    implicitHeight: layout.implicitHeight
+
+    Rectangle {
+        anchors.top: parent.top
+        width: parent.width
+        height: 1
+        color: Theme.ruleStrong
+    }
 
     ColumnLayout {
         id: layout
         anchors.fill: parent
-        anchors.margins: root.padding
+        anchors.topMargin: root.padding
         spacing: Theme.spaceMd
 
         RowLayout {
             visible: root.title.length > 0
             Layout.fillWidth: true
-            spacing: Theme.spaceSm
-
-            Rectangle {
-                visible: root.icon.length > 0
-                Layout.preferredWidth: 30
-                Layout.preferredHeight: 30
-                Layout.alignment: Qt.AlignVCenter
-                radius: Theme.radiusMd
-                color: Theme.accentSoft
-                Icon {
-                    anchors.centerIn: parent
-                    source: root.icon
-                    size: 16
-                    color: Theme.accent
-                }
-            }
+            spacing: Theme.spaceMd
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 2
+                spacing: 3
+
                 Label {
                     text: root.title
-                    font.pixelSize: Theme.fontLg
+                    font.family: Theme.displayFont
+                    font.pixelSize: 18
                     font.weight: Font.DemiBold
-                    color: Theme.text
+                    color: Theme.ink
                 }
                 Label {
                     Layout.fillWidth: true
                     visible: root.subtitle.length > 0
                     text: root.subtitle
-                    font.pixelSize: Theme.fontSm
-                    color: Theme.textMuted
+                    font.family: Theme.bodyFont
+                    font.pixelSize: 12
+                    color: Theme.stoneDark
                     elide: Text.ElideRight
                 }
             }
+
             RowLayout {
                 id: actionRow
                 spacing: Theme.spaceXs
