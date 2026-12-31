@@ -11,3 +11,8 @@ dist/
 .workbuddy-ai/
 *.miora
 screenshots_p1/
+
+# Web prototype
+node_modules/
+*.tsbuildinfo
+_preview*.png
