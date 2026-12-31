@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  ArrowLeft, ChevronRight, Clock, ExternalLink, FileText, FolderOpen,
-  History, Search, Wrench, X,
-} from 'lucide-react'
+  ArrowLeft, ArrowSquareOut, ClockCounterClockwise, FilePdf,
+  FolderOpen, MagnifyingGlass, X,
+} from '@phosphor-icons/react'
 import { api, type Group, type Preview, type TaskRecord, type ToolBrief, type ToolDetail } from './api'
-import { NAV_ICONS, toolIcon } from './icons'
+import { BRAND_ICON, toolIcon } from './icons'
 import { CommandPalette } from './components/CommandPalette'
 import { SchemaForm } from './components/SchemaForm'
 
@@ -39,11 +39,11 @@ function ResultPanel({ task, preview, toolTitle, onOpenArtifact, onAllTasks, com
     <div className={`result-panel ${compact ? 'compact' : ''}`}>
       <div className="result-head">
         <h2>执行结果</h2>
-        {onAllTasks && <button className="btn btn-quiet" onClick={onAllTasks}>全部任务 <ChevronRight size={14} /></button>}
+        {onAllTasks && <button className="btn btn-quiet" onClick={onAllTasks}>全部任务</button>}
       </div>
       {!task ? (
         <div className="empty small">
-          <Clock size={20} />
+          <ClockCounterClockwise size={20} />
           <h3>还没有运行结果</h3>
           <p>配置参数并运行工具后，产物与预览会出现在这里</p>
         </div>
@@ -71,7 +71,7 @@ function ResultPanel({ task, preview, toolTitle, onOpenArtifact, onAllTasks, com
           )}
           {task.artifacts.map((a) => (
             <button key={a.path} className="btn btn-secondary artifact-btn" onClick={() => onOpenArtifact(a.path)}>
-              <FolderOpen size={15} /> 打开 {a.name} <ExternalLink size={13} />
+              <FolderOpen size={15} /> 打开 {a.name} <ArrowSquareOut size={13} />
             </button>
           ))}
         </div>
@@ -95,8 +95,9 @@ export default function App() {
   const [preview, setPreview] = useState<Preview | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(() => window.location.hash === '#tasks')
   const [defaultOutput, setDefaultOutput] = useState('')
-  const [currentDoc, setCurrentDoc] = useState('')
+  const [currentDoc, setCurrentDoc] = useState(() => new URLSearchParams(window.location.search).get('doc') || '')
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [stageOver, setStageOver] = useState(false)
   const [runError, setRunError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [status, setStatus] = useState(DESKTOP ? '就绪 · 桌面应用' : '就绪 · 本地工具箱')
@@ -213,41 +214,29 @@ export default function App() {
     catch (e) { setStatus(String(e)) }
   }
 
-  const Nav = NAV_ICONS as Record<string, typeof Wrench>
   const activeTask = selectedTask
   const activeTaskTitle = activeTask ? toolMap.get(activeTask.tool_id)?.title || activeTask.tool_id : ''
 
   return (
     <div className="app">
-      <nav className="rail" aria-label="主导航">
-        <button className="rail-item active" title="工具箱">
-          <Nav.workbench size={20} />
-          <span>工具箱</span>
-        </button>
-        <button className={`rail-item ${drawerOpen ? 'active' : ''}`} title="任务记录" onClick={() => setDrawerOpen(true)}>
-          <History size={20} />
-          <span>任务</span>
-          {running > 0 && <span className="rail-badge" />}
-        </button>
-        <div className="rail-spacer" />
-        <div className="rail-offline"><span className="dot" /><span>离线</span></div>
-      </nav>
-
       <div className="shell">
         <header className="topbar">
           <div className="brand">
-            <div className="brand-mark"><FileText size={17} /></div>
+            <div className="brand-mark"><BRAND_ICON size={18} weight="regular" /></div>
             <div>
               <div className="brand-name">PDF Toolbox</div>
               <div className="brand-sub">{DESKTOP ? '本地工具箱 · 桌面版' : '本地工具箱 · Web 版'}</div>
             </div>
           </div>
-          <div className="vrule" />
           <div className={`topbar-title ${currentDoc ? '' : 'empty'}`}>
-            {currentDoc || `${tools.length} 件工具 · 全部在本机离线运行，源文件保持不变`}
+            {currentDoc || `${tools.length} 件工具 · 全部在本机完成`}
           </div>
           <button className="btn btn-quiet" onClick={() => setPaletteOpen(true)}>
-            <Search size={15} /> 搜索工具 <span className="kbd">Ctrl+K</span>
+            <MagnifyingGlass size={15} /> 搜索 <span className="kbd">Ctrl+K</span>
+          </button>
+          <button className={`btn btn-quiet ${drawerOpen ? 'active' : ''}`} onClick={() => setDrawerOpen(true)} title="任务记录">
+            <ClockCounterClockwise size={15} /> 任务
+            {running > 0 && <span className="topbar-badge" />}
           </button>
           <button className="btn btn-primary" onClick={pickDocument}>打开 PDF</button>
         </header>
@@ -260,7 +249,7 @@ export default function App() {
                 <span className="meta">{filteredTools.length} / {tools.length}</span>
               </div>
               <div className="search">
-                <Search size={16} />
+                <MagnifyingGlass size={16} />
                 <input value={query} placeholder="搜索工具、用途或编号…" onChange={(e) => setQuery(e.target.value)} />
                 {query && <button onClick={() => setQuery('')}><X size={14} /></button>}
               </div>
@@ -287,9 +276,8 @@ export default function App() {
                     onClick={() => openTool(tool.id)}
                     title={tool.description}
                   >
-                    <span className="tool-icon"><Icon size={17} /></span>
-                    <span className="copy"><strong>{tool.title}</strong><span>{tool.description}</span></span>
-                    {tool.risk !== 'low' && <span className={`risk-dot risk-${tool.risk}`} title={riskText(tool.risk)} />}
+                    <span className="tool-icon"><Icon size={16} weight="regular" /></span>
+                    <span className="copy"><strong>{tool.title}</strong></span>
                   </button>
                 )
               })}
@@ -297,14 +285,28 @@ export default function App() {
             </div>
           </aside>
 
-          <section className="stage">
+          <section
+            className="stage"
+            onDragOver={(e) => { e.preventDefault(); setStageOver(true) }}
+            onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setStageOver(false) }}
+            onDrop={(e) => {
+              e.preventDefault()
+              setStageOver(false)
+              const file = e.dataTransfer.files?.[0] as (File & { path?: string }) | undefined
+              if (file?.path) {
+                setCurrentDoc(file.path)
+                setStatus(`已载入 ${file.name} · 所有工具自动复用`)
+              }
+            }}
+          >
+            {stageOver && <div className="stage-drop">拖入 PDF 即可作为当前文档，所有工具自动复用</div>}
             {selectedToolId && detail ? (
               <div className="workbench">
                 <div className="ws-head">
                   <button className="back-btn" onClick={() => setSelectedToolId(null)}>
                     <ArrowLeft size={16} /> 工具箱
                   </button>
-                  <div className="tool-icon lg">{(() => { const Icon = toolIcon(detail.tool); return <Icon size={24} /> })()}</div>
+                  <div className="tool-icon lg">{(() => { const Icon = toolIcon(detail.tool); return <Icon size={26} weight="duotone" /> })()}</div>
                   <div className="copy">
                     <h1>{detail.tool.title}</h1>
                     <p>{detail.tool.description}</p>
@@ -312,7 +314,6 @@ export default function App() {
                   <div className="ws-meta">
                     <span className={`risk-label ${detail.tool.risk}`}>{riskText(detail.tool.risk)}</span>
                     <span>{detail.tool.id}</span>
-                    <span>{detail.tool.catalog_refs.join(' · ')}</span>
                   </div>
                 </div>
                 <div className="workbench-grid">
@@ -346,29 +347,21 @@ export default function App() {
                     <h1>工具箱</h1>
                     <p>选一件工具开始 · 所有处理都在本机完成，不上传任何文件</p>
                   </div>
-                  <div className="overview-stat">
-                    <strong>{groups.length}</strong> 个分组 · <strong>{tools.length}</strong> 件工具
-                  </div>
+                  <div className="overview-stat">{tools.length} 件工具</div>
                 </div>
                 {groupedTools.map(({ group, items }) => (
                   <section className="overview-section" key={group.key}>
                     <div className="group-head">
                       <h2>{group.title}</h2>
-                      <span className="subtitle">{group.subtitle}</span>
-                      <span className="count">{items.length} 件</span>
+                      <span className="count">{items.length}</span>
                     </div>
                     <div className="tool-grid">
                       {items.map((tool) => {
                         const Icon = toolIcon(tool)
                         return (
-                          <button key={tool.id} className="tool-card" onClick={() => openTool(tool.id)}>
-                            <span className="tool-icon"><Icon size={19} /></span>
-                            <span className="copy">
-                              <strong>{tool.title}</strong>
-                              <span>{tool.description}</span>
-                            </span>
-                            {tool.risk !== 'low' && <span className={`risk-dot risk-${tool.risk}`} title={riskText(tool.risk)} />}
-                            <ChevronRight className="chev" size={15} />
+                          <button key={tool.id} className="tool-card" onClick={() => openTool(tool.id)} title={tool.description}>
+                            <Icon size={20} weight="regular" />
+                            <span>{tool.title}</span>
                           </button>
                         )
                       })}

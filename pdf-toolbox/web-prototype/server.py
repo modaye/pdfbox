@@ -299,6 +299,51 @@ def _preview(path: Path, page: int = 0) -> dict[str, Any]:
     return info
 
 
+def _pages(path: Path) -> dict[str, Any]:
+    """Lightweight page geometry used by the visual page picker."""
+    if not path.is_file():
+        raise FileNotFoundError(str(path))
+    import pypdfium2 as pdfium
+
+    doc = pdfium.PdfDocument(str(path))
+    pages = []
+    for idx in range(len(doc)):
+        page = doc[idx]
+        pages.append({
+            "index": idx + 1,
+            "width": round(page.get_width(), 1),
+            "height": round(page.get_height(), 1),
+            "rotation": page.get_rotation(),
+        })
+    return {"name": path.name, "page_count": len(doc), "pages": pages}
+
+
+def _thumbnails(path: Path, pages: list[int] | None = None, size: int = 96) -> dict[str, Any]:
+    """Render small PDFium PNG thumbnails for visual page selection."""
+    if not path.is_file():
+        raise FileNotFoundError(str(path))
+    import pypdfium2 as pdfium
+
+    doc = pdfium.PdfDocument(str(path))
+    count = len(doc)
+    size = max(48, min(180, int(size)))
+    if pages is None:
+        indices = list(range(min(count, 24)))
+    else:
+        indices = sorted({max(0, min(count - 1, int(p) - 1)) for p in pages})[:36]
+    items = []
+    for idx in indices:
+        page = doc[idx]
+        scale = size / max(page.get_width(), page.get_height(), 1.0)
+        bitmap = page.render(scale=max(0.15, min(3.0, scale)))
+        png = _png_from_bgr(bitmap.width, bitmap.height, bitmap.stride, bytes(bitmap.buffer))
+        items.append({
+            "page": idx + 1,
+            "image": "data:image/png;base64," + base64.b64encode(png).decode("ascii"),
+        })
+    return {"page_count": count, "thumbs": items}
+
+
 def _pick_dialog(body: dict[str, Any]) -> dict[str, Any]:
     import tkinter as tk
     from tkinter import filedialog
@@ -404,6 +449,9 @@ class Handler(BaseHTTPRequestHandler):
                 with LOCK:
                     record = TASKS.get(path[len("/api/tasks/"):])
                 self._send(200, record) if record else self._send(404, {"error": "task not found"})
+            elif path.startswith("/api/pages"):
+                params = dict(p.split("=", 1) for p in parsed.query.split("&") if "=" in p)
+                self._send(200, _pages(Path(unquote(params.get("path", "")))))
             elif path.startswith("/api/preview"):
                 params = dict(p.split("=", 1) for p in parsed.query.split("&") if "=" in p)
                 target = Path(unquote(params.get("path", "")))
@@ -436,6 +484,14 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/preview":
                 target = Path(str(body.get("path", "")))
                 self._send(200, _preview(target, int(body.get("page", 0))))
+            elif path == "/api/thumbnails":
+                target = Path(str(body.get("path", "")))
+                pages = body.get("pages")
+                self._send(200, _thumbnails(
+                    target,
+                    [int(p) for p in pages] if isinstance(pages, list) else None,
+                    int(body.get("size", 96)),
+                ))
             else:
                 self._send(404, {"error": "unknown endpoint"})
         except Exception as exc:

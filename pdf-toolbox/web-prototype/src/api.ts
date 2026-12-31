@@ -63,6 +63,24 @@ export interface Preview {
   image?: string
 }
 
+export interface PageInfo {
+  index: number
+  width: number
+  height: number
+  rotation: number
+}
+
+export interface PageCatalog {
+  name: string
+  page_count: number
+  pages: PageInfo[]
+}
+
+export interface Thumbnail {
+  page: number
+  image: string
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init)
   const data = await response.json()
@@ -90,4 +108,7 @@ export const api = {
     post<{ path?: string; paths?: string[] }>('/api/pick', { kind, title, filter }),
   open: (path: string) => post<{ ok: boolean }>('/api/open', { path }),
   preview: (path: string, page = 0) => post<Preview>('/api/preview', { path, page }),
+  pages: (path: string) => request<PageCatalog>(`/api/pages?path=${encodeURIComponent(path)}`),
+  thumbnails: (path: string, pages?: number[], size = 96) =>
+    post<{ page_count: number; thumbs: Thumbnail[] }>('/api/thumbnails', { path, pages, size }),
 }

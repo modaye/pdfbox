@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Search } from 'lucide-react'
+import { MagnifyingGlass } from '@phosphor-icons/react'
 import type { ToolBrief } from '../api'
 import { toolIcon } from '../icons'
 
@@ -30,7 +30,7 @@ export function CommandPalette({ tools, onSelect, onClose }: Props) {
     <div className="palette-backdrop" onClick={onClose}>
       <div className="palette" onClick={(e) => e.stopPropagation()}>
         <div className="search">
-          <Search size={16} />
+          <MagnifyingGlass size={16} />
           <input
             ref={inputRef}
             value={query}
