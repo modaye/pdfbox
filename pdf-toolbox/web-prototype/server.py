@@ -42,21 +42,111 @@ TASKS: dict[str, dict[str, Any]] = {}
 LOCK = threading.Lock()
 
 
+# User-facing toolbox sections (not the internal interaction template names).
+TOOL_GROUPS: list[tuple[str, str, str]] = [
+    ("split_merge", "拆分与合并", "按页数、范围、书签或文件大小重组文档"),
+    ("pages", "页面整理", "旋转、裁剪、重排、插入、拼接与拼版"),
+    ("convert", "格式转换", "PDF、图片、文本与附件之间的转换"),
+    ("content", "内容与标记", "水印、页码、文字、表单与元数据"),
+    ("optimize", "压缩优化", "按用途减小体积，保持清晰与结构"),
+    ("security", "安全检查", "加密解密、清理去痕与敏感信息校验"),
+    ("inspect", "检查与报告", "文档信息、结构、字体与完整性报告"),
+]
+
+GROUP_OF: dict[str, str] = {
+    # 拆分与合并
+    "pdf.split": "split_merge",
+    "pdf.merge": "split_merge",
+    "pdf.split_fixed": "split_merge",
+    "pdf.split_odd_even": "split_merge",
+    "pdf.split_bookmarks": "split_merge",
+    "pdf.split_size": "split_merge",
+    # 页面整理
+    "pdf.extract": "pages",
+    "pdf.delete_pages": "pages",
+    "pdf.insert": "pages",
+    "pdf.rotate": "pages",
+    "pdf.duplicate_pages": "pages",
+    "pdf.reorder": "pages",
+    "pdf.crop": "pages",
+    "pdf.resize": "pages",
+    "pdf.nup": "pages",
+    "pdf.interleave": "pages",
+    "pdf.booklet": "pages",
+    "pdf.stitch": "pages",
+    "pdf.replace_pages": "pages",
+    "pdf.filter_pages": "pages",
+    "pdf.remove_blank_pages": "pages",
+    # 格式转换
+    "pdf.extract_text": "convert",
+    "pdf.to_images": "convert",
+    "pdf.from_images": "convert",
+    "pdf.extract_images": "convert",
+    "pdf.extract_attachments": "convert",
+    "pdf.to_tiff": "convert",
+    "pdf.cover_image": "convert",
+    # 内容与标记
+    "pdf.watermark": "content",
+    "pdf.add_page_numbers": "content",
+    "pdf.add_text": "content",
+    "pdf.add_image": "content",
+    "pdf.header_footer": "content",
+    "pdf.bates": "content",
+    "pdf.fill_form": "content",
+    "pdf.flatten_form": "content",
+    "pdf.set_metadata": "content",
+    "pdf.add_attachments": "content",
+    # 压缩优化
+    "pdf.compress_lossless": "optimize",
+    "pdf.compress_lossy": "optimize",
+    "pdf.compress_preset": "optimize",
+    # 安全检查
+    "pdf.encrypt": "security",
+    "pdf.decrypt": "security",
+    "pdf.sanitize": "security",
+    "pdf.scan_sensitive": "security",
+    "pdf.hash": "security",
+    # 检查与报告
+    "pdf.inspect": "inspect",
+    "pdf.validate_structure": "inspect",
+    "pdf.structure_report": "inspect",
+    "pdf.list_fonts": "inspect",
+}
+
+GROUP_TITLES = {key: title for key, title, _ in TOOL_GROUPS}
+
+
 def _category(tool: Any) -> str:
-    return tool.interaction.template
+    return GROUP_OF.get(tool.id, "pages")
 
 
 def _tool_brief(tool: Any) -> dict[str, Any]:
+    group = _category(tool)
     return {
         "id": tool.id,
         "title": tool.title,
         "description": tool.description,
-        "category": tool.interaction.template,
+        "category": group,
+        "group": group,
+        "group_title": GROUP_TITLES[group],
         "risk": tool.policy.risk_level,
         "template": tool.interaction.template,
         "catalog_refs": list(tool.catalog_refs),
         "output_kind": tool.output_kind,
     }
+
+
+def _group_list() -> list[dict[str, Any]]:
+    tools = REGISTRY.list()
+    return [
+        {
+            "key": key,
+            "title": title,
+            "subtitle": subtitle,
+            "count": sum(1 for t in tools if _category(t) == key),
+        }
+        for key, title, subtitle in TOOL_GROUPS
+    ]
 
 
 def _tool_detail(tool_id: str) -> dict[str, Any] | None:
@@ -299,6 +389,8 @@ class Handler(BaseHTTPRequestHandler):
                     "tools": len(REGISTRY.list()),
                     "default_output": str(DEFAULT_OUTPUT),
                 })
+            elif path == "/api/groups":
+                self._send(200, {"groups": _group_list()})
             elif path == "/api/tools":
                 self._send(200, {"tools": [_tool_brief(t) for t in REGISTRY.list()]})
             elif path.startswith("/api/tools/"):
@@ -354,6 +446,9 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
+    unmapped = [t.id for t in REGISTRY.list() if t.id not in GROUP_OF]
+    if unmapped:
+        raise RuntimeError(f"toolbox groups missing mapping for: {', '.join(unmapped)}")
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(f"PDF Toolbox web bridge listening on http://127.0.0.1:{args.port}", flush=True)
     try:

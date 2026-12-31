@@ -23,7 +23,7 @@ function label(value: unknown): string {
   return CHOICE_LABELS[key] || key
 }
 
-function defaults(fields: Field[], defaultOutput: string): Record<string, unknown> {
+function defaults(fields: Field[], defaultOutput: string, sourcePath: string): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const f of fields) {
     out[f.path] = f.value ?? (f.widget === 'checkbox' ? false : '')
@@ -31,6 +31,9 @@ function defaults(fields: Field[], defaultOutput: string): Record<string, unknow
   if (defaultOutput && 'output.directory' in out && !out['output.directory']) {
     out['output.directory'] = defaultOutput
     if (out['output.conflict'] === 'fail') out['output.conflict'] = 'auto_rename'
+  }
+  if (sourcePath && 'source.path' in out && !out['source.path']) {
+    out['source.path'] = sourcePath
   }
   return out
 }
@@ -78,16 +81,19 @@ interface Props {
   running: boolean
   onReset: () => void
   defaultOutput: string
+  defaultSourcePath: string
 }
 
-export function SchemaForm({ detail, onRun, error, running, onReset, defaultOutput }: Props) {
-  const [values, setValues] = useState<Record<string, unknown>>(() => defaults(detail.fields, defaultOutput))
+export function SchemaForm({ detail, onRun, error, running, onReset, defaultOutput, defaultSourcePath }: Props) {
+  const [values, setValues] = useState<Record<string, unknown>>(() =>
+    defaults(detail.fields, defaultOutput, defaultSourcePath),
+  )
   const [localError, setLocalError] = useState<string | null>(null)
 
   useEffect(() => {
-    setValues(defaults(detail.fields, defaultOutput))
+    setValues(defaults(detail.fields, defaultOutput, defaultSourcePath))
     setLocalError(null)
-  }, [detail.tool.id, defaultOutput])
+  }, [detail.tool.id, defaultOutput, defaultSourcePath])
 
   const set = (path: string, value: unknown) => {
     setValues((prev) => ({ ...prev, [path]: value }))
@@ -210,7 +216,7 @@ export function SchemaForm({ detail, onRun, error, running, onReset, defaultOutp
       <div className="form-footer">
         <span className="note">将生成新文件，源 PDF 保持不变 · 参数由同一份 Pydantic Schema 驱动</span>
         <button type="button" className="btn btn-quiet" onClick={() => {
-          setValues(defaults(detail.fields, defaultOutput)); setLocalError(null); onReset()
+          setValues(defaults(detail.fields, defaultOutput, defaultSourcePath)); setLocalError(null); onReset()
         }}>重置</button>
         <button type="submit" className="btn btn-primary" disabled={running || Boolean(missing)}>
           {running ? '运行中…' : '运行工具'}

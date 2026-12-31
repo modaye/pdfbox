@@ -1,8 +1,17 @@
+export interface Group {
+  key: string
+  title: string
+  subtitle: string
+  count: number
+}
+
 export interface ToolBrief {
   id: string
   title: string
   description: string
   category: string
+  group: string
+  group_title: string
   risk: 'low' | 'medium' | 'high' | 'critical'
   template: string
   catalog_refs: string[]
@@ -71,6 +80,7 @@ function post<T>(url: string, body: unknown): Promise<T> {
 
 export const api = {
   health: () => request<{ ok: boolean; tools: number; default_output: string }>('/api/health'),
+  groups: () => request<{ groups: Group[] }>('/api/groups').then((r) => r.groups),
   tools: () => request<{ tools: ToolBrief[] }>('/api/tools').then((r) => r.tools),
   tool: (id: string) => request<ToolDetail>(`/api/tools/${encodeURIComponent(id)}`),
   tasks: () => request<{ tasks: TaskRecord[] }>('/api/tasks').then((r) => r.tasks),
