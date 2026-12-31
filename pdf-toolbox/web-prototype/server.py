@@ -450,7 +450,10 @@ def main() -> int:
     if unmapped:
         raise RuntimeError(f"toolbox groups missing mapping for: {', '.join(unmapped)}")
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    print(f"PDF Toolbox web bridge listening on http://127.0.0.1:{args.port}", flush=True)
+    port = server.server_address[1]
+    # Structured handshake line read by the Tauri desktop shell.
+    print(f"PDFBOX_WEB_BRIDGE_URL http://127.0.0.1:{port}", flush=True)
+    print(f"PDF Toolbox web bridge listening on http://127.0.0.1:{port}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

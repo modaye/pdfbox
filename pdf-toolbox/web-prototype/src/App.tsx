@@ -8,6 +8,8 @@ import { NAV_ICONS, toolIcon } from './icons'
 import { CommandPalette } from './components/CommandPalette'
 import { SchemaForm } from './components/SchemaForm'
 
+const DESKTOP = new URLSearchParams(window.location.search).get('shell') === 'desktop'
+
 function formatSize(bytes: number): string {
   if (!bytes) return '0 B'
   if (bytes < 1024) return `${bytes} B`
@@ -97,7 +99,7 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [runError, setRunError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [status, setStatus] = useState('就绪 · 本地工具箱')
+  const [status, setStatus] = useState(DESKTOP ? '就绪 · 桌面应用' : '就绪 · 本地工具箱')
 
   const refreshTasks = useCallback(async () => {
     try { setTasks(await api.tasks()) } catch { /* bridge not ready */ }
@@ -237,7 +239,7 @@ export default function App() {
             <div className="brand-mark"><FileText size={17} /></div>
             <div>
               <div className="brand-name">PDF Toolbox</div>
-              <div className="brand-sub">本地工具箱 · Web 版</div>
+              <div className="brand-sub">{DESKTOP ? '本地工具箱 · 桌面版' : '本地工具箱 · Web 版'}</div>
             </div>
           </div>
           <div className="vrule" />
@@ -384,7 +386,7 @@ export default function App() {
           <span>{status}</span>
           <span className="spacer" />
           <span>同一执行内核 · 共 {tools.length} 件工具</span>
-          <span className="quiet">本地离线</span>
+          <span className="quiet">{DESKTOP ? '原生桌面壳 · 本地离线' : '本地离线'}</span>
         </footer>
       </div>
 

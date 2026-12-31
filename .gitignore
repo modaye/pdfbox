@@ -16,3 +16,7 @@ screenshots_p1/
 node_modules/
 *.tsbuildinfo
 _preview*.png
+
+# Tauri / Rust
+**/src-tauri/target/
+**/src-tauri/gen/
